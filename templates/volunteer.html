@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Portal - Assign Guests</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f4f7fb;
+            --navbar-bg: #ffffff;
+            --glass-card: #ffffff;
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+            --accent-color: #38caca;
+            --accent-hover: #319795;
+            --btn-text: #ffffff;
+        }
+        [data-theme="dark"] {
+            --bg-body: #17181d;
+            --navbar-bg: #1f2128;
+            --glass-card: #252834;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --text-color: #f7fafc;
+            --text-muted: #a0aec0;
+            --input-bg: rgba(15, 17, 21, 0.6);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --accent-color: #38caca;
+            --accent-hover: #4fd1c5;
+            --btn-text: #1a202c;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+        body {
+            background: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: var(--navbar-bg);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .content-card {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+        .content-card h3 {
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 20px;
+            color: var(--text-color);
+        }
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 15px;
+            outline: none;
+        }
+        .search-results-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-top: 5px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            display: none;
+            overflow: hidden;
+        }
+        .search-result-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .search-result-item:hover, .search-result-item.highlighted {
+            background: rgba(56, 202, 202, 0.1);
+        }
+        .search-result-name { font-weight: 600; font-size: 14px; }
+        .search-result-meta { font-size: 12px; color: var(--text-muted); }
+        .submit-btn {
+            background: var(--accent-color);
+            color: var(--btn-text);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .submit-btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .details-card {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+        }
+        #vol-toast-container {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+        .vol-toast {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--accent-color);
+            color: var(--text-color);
+            padding: 14px 18px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+            font-size: 14px;
+            max-width: 320px;
+            min-width: 220px;
+            pointer-events: all;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            opacity: 0;
+            transform: translateX(60px);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .vol-toast.show { opacity: 1; transform: translateX(0); }
+        .vol-toast.error { border-left-color: #e53e3e; }
+        .vol-toast-icon { font-size: 20px; flex-shrink: 0; }
+        .vol-toast-body { flex: 1; }
+        .vol-toast-title { font-weight: 600; margin-bottom: 3px; }
+        .vol-toast-msg { color: var(--text-muted); font-size: 13px; }
+
+        /* Modal specific styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.82);
+            z-index: 10001;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            animation: fadeInModal 0.3s ease;
+        }
+        @keyframes fadeInModal { from { opacity: 0; } to { opacity: 1; } }
+        .modal-card {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 20px;
+            width: 95%;
+            max-width: 480px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-logo">
+            <span style="font-size:24px; color: var(--accent-color);">⚡</span> Volunteer Portal
+        </div>
+        <button onclick="toggleTheme()" style="background:none; border:none; color:var(--text-color); cursor:pointer; font-size:20px;">🌗</button>
+    </header>
+    <main class="container">
+        <div class="content-card">
+            <h3>Assign Guest Access</h3>
+            <p style="color:var(--text-muted); margin-bottom: 20px;">Search for the waiting guest, then scan the Volunteer's ID card to link them together.</p>
+            <div class="input-group">
+                <label>Search Waiting Guest</label>
+                <div style="position:relative;">
+                    <input type="text" id="assign-g-input" autocomplete="off" placeholder="Type guest name or ID..." oninput="handleSearchSelection()" onkeydown="handleKeyNavigation(event)">
+                    <div id="guest-results-dropdown" class="search-results-dropdown"></div>
+                </div>
+            </div>
+            <div id="assign-g-details" class="details-card" style="display:none;"></div>
+        </div>
+        <div id="scanner-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; flex-direction:column; align-items:center; justify-content:center;">
+            <div style="background:var(--glass-card); padding:20px; border-radius:15px; width:90%; max-width:500px; text-align:center;">
+                <h3 style="margin-bottom:15px; color:var(--text-color);" id="scanner-title">Scan Identity Matrix</h3>
+                <div id="reader" style="width:100%; border-radius:10px; overflow:hidden; background:white;"></div>
+                <button onclick="closeScanner()" style="margin-top:15px; background:#e53e3e; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; width:100%;">Cancel Scanning</button>
+            </div>
+        </div>
+        <div id="confirm-assign-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+            <div style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                <h3 style="margin-bottom:15px; color:var(--accent-color);">Confirm Assignment</h3>
+                <p style="color:var(--text-muted); font-size:14px; margin-bottom: 20px;">Please verify the volunteer linked to the scanned physical ID.</p>
+                <div id="confirm-v-details" style="background:rgba(255, 255, 255, 0.03); border:1px solid var(--glass-border); padding:15px; border-radius:10px; text-align:left; margin-bottom: 20px;"></div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="cancelAssignment()" style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Cancel</button>
+                    <button id="btn-final-assign" style="flex:1; background:var(--accent-color); color:var(--btn-text); border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Assign Guest</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Register Modal -->
+        <div id="register-guest-modal" class="modal-overlay">
+            <div class="modal-card">
+                <h3 style="margin-bottom:10px; color:var(--accent-color);">Quick Register New Guest</h3>
+                <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Fill in the details to immediately add this guest to the system.</p>
+                
+                <form id="quick-register-form" onsubmit="submitQuickGuest(event)">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" id="reg-g-name" required placeholder="Guest's full name">
+                    </div>
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="reg-g-phone" required pattern="[0-9]{10}" maxlength="10" placeholder="10-digit number">
+                    </div>
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                        <div class="input-group">
+                            <label>Company</label>
+                            <input type="text" id="reg-g-company" placeholder="Organization">
+                        </div>
+                        <div class="input-group">
+                            <label>Designation</label>
+                            <input type="text" id="reg-g-designation" placeholder="Job title">
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Email Address</label>
+                        <input type="email" id="reg-g-email" placeholder="example@mail.com">
+                    </div>
+                    
+                    <div style="display:flex; gap:12px; margin-top:10px;">
+                        <button type="button" onclick="closeRegisterGuestModal()" style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:10px; cursor:pointer; font-weight:500;">Cancel</button>
+                        <button type="submit" id="btn-submit-quick-guest" class="submit-btn" style="flex:1.5;">Register & Select</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+    <div id="vol-toast-container"></div>
+    <script>
+        const API_BASE = "";
+        const socket = io();
+        function toggleTheme() {
+            const html = document.documentElement;
+            const newTheme = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+        let globalGuests = [];
+        let selectedTargetId = null;
+        let html5QrcodeScanner = null;
+        let currentHighlightIndex = -1;
+        function debounce(func, timeout = 300) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { func.apply(this, args); }, timeout);
+            };
+        }
+        const performLiveSearch = debounce((query) => {
+            const dropdown = document.getElementById('guest-results-dropdown');
+            if (!query || query.length < 1) { dropdown.style.display = 'none'; return; }
+            fetch(`${API_BASE}/api/guests/search?q=${encodeURIComponent(query)}&unassigned_only=true`)
+                .then(r => r.json())
+                .then(data => {
+                    globalGuests = data;
+                    dropdown.innerHTML = '';
+                    currentHighlightIndex = -1;
+                    
+                    const isIdSearch = /^[GV]-?\d+$/i.test(query) || /^\d+$/.test(query);
+
+                    if (data.length === 0) {
+                        const displayName = isIdSearch ? '' : query;
+                        const label = isIdSearch ? 'Register New Guest' : `+ Register New Guest: "${query}"`;
+                        dropdown.innerHTML = `
+                            <div class="search-result-item" style="cursor:default; opacity:0.6;">
+                                <span class="search-result-name">No guests found</span>
+                            </div>
+                            <div class="search-result-item" style="border-top: 1px dashed var(--accent-color); background:rgba(56,202,202,0.05);" onclick="openRegisterGuestModal('${isIdSearch ? '' : query.replace(/'/g, "\\'")}')">
+                                <span class="search-result-name" style="color:var(--accent-color);">${label}</span>
+                            </div>
+                        `;
+                    } else {
+                        data.forEach((item, index) => {
+                            const div = document.createElement('div');
+                            div.className = 'search-result-item';
+                            if (item.assigned_v_id) {
+                                div.style.opacity = '0.5';
+                                div.style.cursor = 'not-allowed';
+                            }
+                            div.id = `guest-item-${index}`;
+                            let meta = `ID: #${item.g_id} | ${item.company || 'Private'}`;
+                            if (item.assigned_v_id) {
+                                meta += ` | <span style="color:#e53e3e; font-weight:bold;">ALREADY ASSIGNED</span>`;
+                            }
+                            div.innerHTML = `<span class="search-result-name">${item.g_name}</span><span class="search-result-meta">${meta}</span>`;
+                            if (!item.assigned_v_id) {
+                                div.onclick = () => selectSuggestion(index);
+                            }
+                            dropdown.appendChild(div);
+                        });
+                    }
+                    dropdown.style.display = 'block';
+                });
+        });
+        function handleKeyNavigation(e) {
+            const dropdown = document.getElementById('guest-results-dropdown');
+            if (dropdown.style.display === 'none' || globalGuests.length === 0) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                currentHighlightIndex = Math.min(currentHighlightIndex + 1, globalGuests.length - 1);
+                updateHighlight();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                currentHighlightIndex = Math.max(currentHighlightIndex - 1, 0);
+                updateHighlight();
+            } else if (e.key === 'Enter') {
+                if (currentHighlightIndex >= 0) selectSuggestion(currentHighlightIndex);
+            }
+        }
+        function updateHighlight() {
+            document.querySelectorAll('.search-result-item').forEach(el => el.classList.remove('highlighted'));
+            const active = document.getElementById(`guest-item-${currentHighlightIndex}`);
+            if (active) { active.classList.add('highlighted'); active.scrollIntoView({ block: 'nearest' }); }
+        }
+        function selectSuggestion(index) {
+            const item = globalGuests[index];
+            selectedTargetId = item.g_id;
+            document.getElementById('assign-g-input').value = item.g_name;
+            document.getElementById('guest-results-dropdown').style.display = 'none';
+            document.getElementById('assign-g-details').innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h4 style="color:var(--accent-color);">Guest Selected</h4>
+                    <span style="font-size:11px; color:var(--text-muted); background:var(--input-bg); padding:2px 8px; border-radius:10px;">ID: #${item.g_id}</span>
+                </div>
+                <div style="margin-top:10px;">
+                    <p><strong>Name:</strong> ${item.g_name}</p>
+                    <p><strong>Company:</strong> ${item.company || '-'}</p>
+                </div>
+                <button class="submit-btn" onclick="openScanner()" style="margin-top:20px; display:flex; align-items:center; justify-content:center; gap:10px;">
+                    <span>📷</span> Scan Volunteer (Companion) ID
+                </button>
+            `;
+            document.getElementById('assign-g-details').style.display = 'block';
+        }
+        
+        function openRegisterGuestModal(initialName = '') {
+            document.getElementById('reg-g-name').value = initialName;
+            document.getElementById('register-guest-modal').style.display = 'flex';
+            document.getElementById('guest-results-dropdown').style.display = 'none';
+        }
+        
+        function closeRegisterGuestModal() {
+            document.getElementById('register-guest-modal').style.display = 'none';
+            document.getElementById('quick-register-form').reset();
+        }
+        
+        function submitQuickGuest(event) {
+            event.preventDefault();
+            const btn = document.getElementById('btn-submit-quick-guest');
+            btn.innerText = 'Registering...';
+            btn.disabled = true;
+            
+            const payload = {
+                g_name: document.getElementById('reg-g-name').value,
+                g_phone: document.getElementById('reg-g-phone').value,
+                company: document.getElementById('reg-g-company').value,
+                designation: document.getElementById('reg-g-designation').value,
+                email: document.getElementById('reg-g-email').value
+            };
+            
+            fetch('/api/guests/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(r => r.json())
+            .then(res => {
+                btn.innerText = 'Register & Select';
+                btn.disabled = false;
+                
+                if (res.error) {
+                    showVolToast('⚠️ Error', res.error, 'error');
+                } else {
+                    showVolToast('✅ Success', `Guest ${res.g_name} registered!`, 'success');
+                    closeRegisterGuestModal();
+                    
+                    // Auto-select the newly created guest
+                    const newItem = {
+                        g_id: res.g_id,
+                        g_name: res.g_name,
+                        company: res.company,
+                        g_phone: res.g_phone
+                    };
+                    
+                    // Find if it was added to globalGuests or just fake select it
+                    selectedTargetId = res.g_id;
+                    document.getElementById('assign-g-input').value = res.g_name;
+                    document.getElementById('assign-g-details').innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="color:var(--accent-color);">Guest Selected (New)</h4>
+                            <span style="font-size:11px; color:var(--text-muted); background:var(--input-bg); padding:2px 8px; border-radius:10px;">ID: #${res.g_id}</span>
+                        </div>
+                        <div style="margin-top:10px;">
+                            <p><strong>Name:</strong> ${res.g_name}</p>
+                            <p><strong>Company:</strong> ${res.company || '-'}</p>
+                        </div>
+                        <button class="submit-btn" onclick="openScanner()" style="margin-top:20px; display:flex; align-items:center; justify-content:center; gap:10px;">
+                            <span>📷</span> Scan Volunteer (Companion) ID
+                        </button>
+                    `;
+                    document.getElementById('assign-g-details').style.display = 'block';
+                }
+            })
+            .catch(err => {
+                btn.innerText = 'Register & Select';
+                btn.disabled = false;
+                showVolToast('❌ Error', 'Server connection failed.', 'error');
+            });
+        }
+        function handleSearchSelection() { performLiveSearch(document.getElementById('assign-g-input').value); }
+        function openScanner() {
+            document.getElementById('scanner-modal').style.display = 'flex';
+            if (!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 15, qrbox: 250 }, false);
+            }
+            html5QrcodeScanner.render(onScanSuccess);
+        }
+        function closeScanner() {
+            document.getElementById('scanner-modal').style.display = 'none';
+            if (html5QrcodeScanner) html5QrcodeScanner.clear();
+        }
+        let pendingAssignmentPayload = null;
+        function onScanSuccess(decodedText) {
+            closeScanner();
+            const qr_code = decodedText.trim();
+            fetch(`${API_BASE}/api/volunteers/by_qr/` + encodeURIComponent(qr_code))
+                .then(r => r.json())
+                .then(vol => {
+                    if (vol.error) {
+                        showVolToast('⚠️ Error', vol.error, 'error');
+                    } else {
+                        pendingAssignmentPayload = { g_id: selectedTargetId, qr_code: qr_code };
+                        let statusColor = vol.status === 'Busy' ? '#ecc94b' : '#48bb78';
+                        let statusBg = vol.status === 'Busy' ? 'rgba(236,201,75,0.15)' : 'rgba(72,187,120,0.15)';
+                        document.getElementById('confirm-v-details').innerHTML = `
+                            <p style="margin-bottom:8px;"><strong>Volunteer:</strong> <span style="color:var(--text-color);">${vol.name}</span></p>
+                            <p style="margin-bottom:8px;"><strong>ID:</strong> ${vol.v_id}</p>
+                            <p style="margin-bottom:8px;"><strong>Class/Reg:</strong> ${vol.class || '-'} (${vol.reg_no || '-'})</p>
+                            <p><strong>Status:</strong> <span style="background:${statusBg}; color:${statusColor}; padding:4px 8px; border-radius:12px; font-weight:bold; font-size:12px;">${vol.status}</span></p>
+                        `;
+                        document.getElementById('confirm-assign-modal').style.display = 'flex';
+                    }
+                })
+                .catch(e => showVolToast('❌ Network Error', 'Could not reach server: ' + e.message, 'error'));
+        }
+        function cancelAssignment() {
+            document.getElementById('confirm-assign-modal').style.display = 'none';
+            pendingAssignmentPayload = null;
+        }
+        document.getElementById('btn-final-assign').addEventListener('click', () => {
+            if (!pendingAssignmentPayload) return;
+            const payload = pendingAssignmentPayload;
+            const btn = document.getElementById('btn-final-assign');
+            btn.innerText = 'Assigning...';
+            btn.disabled = true;
+            fetch(`${API_BASE}/api/guests/assign_volunteer`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    btn.innerText = 'Assign Guest';
+                    btn.disabled = false;
+                    if (res.error) {
+                        showVolToast('⚠️ Assignment Failed', res.error, 'error');
+                    } else {
+                        showVolToast('✅ Success', res.message, 'success');
+                        document.getElementById('assign-g-details').style.display = 'none';
+                        document.getElementById('assign-g-input').value = '';
+                        selectedTargetId = null;
+                        cancelAssignment();
+                    }
+                })
+                .catch(() => {
+                    btn.innerText = 'Assign Guest';
+                    btn.disabled = false;
+                    showVolToast('❌ Network Error', 'Could not reach server.', 'error');
+                });
+        });
+        function showVolToast(title, msg, type = 'success') {
+            const container = document.getElementById('vol-toast-container');
+            const toast = document.createElement('div');
+            toast.className = `vol-toast${type === 'error' ? ' error' : ''}`;
+            toast.innerHTML = `
+                <span class="vol-toast-icon">${type === 'error' ? '🔴' : '🟢'}</span>
+                <div class="vol-toast-body">
+                    <div class="vol-toast-title">${title}</div>
+                    <div class="vol-toast-msg">${msg}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add('show'));
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(60px)';
+                setTimeout(() => toast.remove(), 370);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

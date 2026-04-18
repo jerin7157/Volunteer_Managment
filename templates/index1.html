@@ -1,0 +1,3013 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #f4f7fb;
+            --navbar-bg: #ffffff;
+            --glass-card: #ffffff;
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --text-color: #2d3748;
+            --text-muted: #718096;
+            --input-bg: #f8fafc;
+            --input-border: #e2e8f0;
+            --accent-color: #38caca;
+            /* Bright Teal */
+            --accent-hover: #319795;
+            --btn-text: #ffffff;
+            --hero-bg: linear-gradient(135deg, #1f2128 0%, #374853 100%);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #17181d;
+            --navbar-bg: #1f2128;
+            --glass-card: #252834;
+            --glass-border: rgba(255, 255, 255, 0.05);
+            --text-color: #f7fafc;
+            --text-muted: #a0aec0;
+            --input-bg: rgba(15, 17, 21, 0.6);
+            --input-border: rgba(255, 255, 255, 0.1);
+            --accent-color: #38caca;
+            --accent-hover: #4fd1c5;
+            --btn-text: #1a202c;
+            --hero-bg: linear-gradient(135deg, #20232a 0%, #2a3340 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background: var(--bg-body);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background: var(--navbar-bg);
+            border-bottom: 1px solid var(--glass-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 20px;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* Account Dropdown */
+        .account-wrap {
+            position: relative;
+        }
+
+        .account-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 220px;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            padding: 8px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .account-dropdown.open {
+            display: block;
+        }
+
+        .account-info {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--glass-border);
+            margin-bottom: 8px;
+        }
+
+        .account-info .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .account-info .username {
+            font-weight: 600;
+            font-size: 15px;
+            color: var(--accent-color);
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: rgba(56, 202, 202, 0.1);
+            color: var(--accent-color);
+        }
+
+        .dropdown-item.logout {
+            color: #f56565;
+        }
+
+        .dropdown-item.logout:hover {
+            background: rgba(245, 101, 101, 0.1);
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-color);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--accent-color);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .tab-nav-wrapper {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .tab-menu {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            padding-top: 4px;
+            /* Ensure hover effects aren't cut off */
+            scrollbar-width: none;
+            /* Firefox */
+            scroll-behavior: smooth;
+            width: 100%;
+        }
+
+        .tab-menu::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 38px;
+            height: 38px;
+            background: rgba(45, 45, 45, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 20;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .nav-arrow.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .nav-arrow:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+        .nav-arrow.left {
+            left: -15px;
+        }
+
+        .nav-arrow.right {
+            right: -15px;
+        }
+
+        @media (max-width: 768px) {
+            .nav-arrow {
+                display: none;
+            }
+
+            /* Hide arrows on touch devices where swiping is natural */
+            .tab-nav-wrapper {
+                margin-bottom: 25px;
+            }
+        }
+
+        /* Chrome */
+        .tab-card {
+            flex: 0 0 auto;
+            min-width: 150px;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .tab-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .tab-card span.icon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .tab-card span.title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .tab-card.active {
+            border-bottom: 3px solid var(--accent-color);
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            background: rgba(56, 202, 202, 0.05);
+        }
+
+        /* Content Areas */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .content-card {
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(8px);
+        }
+
+        /* User Grid Styles */
+        .user-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        .user-card:hover {
+            border-color: var(--accent-color);
+            background: rgba(56, 202, 202, 0.05);
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .user-delete-btn {
+            background: rgba(245, 101, 101, 0.1);
+            color: #f56565;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .user-delete-btn:hover {
+            background: #f56565;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .user-delete-btn.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* Responsive Admin Panel adjustments */
+        @media (max-width: 992px) {
+            .admin-users-list-container {
+                border-left: none !important;
+                padding-left: 0 !important;
+                border-top: 1px solid var(--glass-border);
+                margin-top: 40px;
+                padding-top: 40px;
+            }
+        }
+
+        .content-card h3 {
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 20px;
+            color: var(--text-color);
+        }
+
+        /* Forms */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 15px;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(56, 202, 202, 0.2);
+        }
+
+        /* Custom Search Dropdown */
+        .search-results-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-results-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            margin-top: 5px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            display: none;
+        }
+
+        .search-result-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--glass-border);
+            transition: background 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-result-item:hover,
+        .search-result-item.highlighted {
+            background: rgba(56, 202, 202, 0.1);
+        }
+
+        .search-result-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-color);
+        }
+
+        .search-result-meta {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .submit-btn {
+            background: var(--accent-color);
+            color: var(--btn-text);
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(56, 202, 202, 0.3);
+            width: 100%;
+            max-width: 250px;
+        }
+
+        .submit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .success-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: rgba(72, 187, 120, 0.1);
+            border: 1px solid rgba(72, 187, 120, 0.3);
+            border-radius: 10px;
+            display: inline-block;
+        }
+
+        .success-box p {
+            color: #48bb78;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .success-box img {
+            max-width: 150px;
+            border-radius: 10px;
+            background: white;
+            padding: 5px;
+        }
+
+        /* Tables for Data Grids */
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        th,
+        td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        th {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: rgba(56, 202, 202, 0.05);
+        }
+
+        tr.selected td {
+            background: rgba(56, 202, 202, 0.1);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge.free {
+            background: rgba(72, 187, 120, 0.15);
+            color: #48bb78;
+        }
+
+        .badge.busy {
+            background: rgba(236, 201, 75, 0.15);
+            color: #ecc94b;
+            /* Yellow */
+        }
+
+        .badge.waiting {
+            background: rgba(236, 201, 75, 0.15);
+            color: #ecc94b;
+            /* Yellow */
+        }
+
+        .badge.assigned {
+            background: rgba(66, 153, 225, 0.15);
+            color: #63b3ed;
+            /* Blue */
+        }
+
+        .badge.completed {
+            background: rgba(72, 187, 120, 0.15);
+            color: #48bb78;
+            /* Green */
+        }
+
+        .action-icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: 0.2s;
+            opacity: 0.7;
+        }
+
+        .action-icon-btn:hover {
+            opacity: 1;
+            background: var(--input-bg);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* Mobile Responsive Utilities */
+        @media screen and (max-width: 768px) {
+
+            #btn-select-volunteers,
+            #btn-delete-selected-volunteers,
+            #btn-select-guests,
+            #btn-delete-selected-guests,
+            .col-v-checkbox,
+            .col-g-checkbox {
+                display: none !important;
+            }
+
+            table,
+            thead,
+            tbody,
+            th,
+            td,
+            tr {
+                display: block;
+            }
+
+            thead tr {
+                display: none;
+                /* Hide headers visually but keep structure */
+            }
+
+            tr {
+                margin-bottom: 20px;
+                display: block;
+                background: var(--glass-card);
+                border: 1px solid var(--glass-border);
+                border-radius: 12px;
+                overflow: hidden;
+                position: relative;
+                cursor: pointer;
+                transition: 0.2s;
+            }
+
+            td {
+                border: none;
+                position: relative;
+                padding-left: 45% !important;
+                text-align: right !important;
+                min-height: 40px;
+                display: none;
+                align-items: center;
+                justify-content: flex-end;
+                font-size: 14px;
+            }
+
+            td:nth-child(1),
+            td.col-id,
+            td.col-name,
+            td.empty-state {
+                display: flex;
+            }
+
+            td:before {
+                position: absolute;
+                top: 50%;
+                left: 10px;
+                transform: translateY(-50%);
+                width: 40%;
+                padding-right: 10px;
+                white-space: nowrap;
+                text-align: left;
+                font-weight: 600;
+                color: var(--text-muted);
+                content: attr(data-label);
+            }
+
+            td:last-child {
+                border-bottom: 0;
+            }
+
+            /* Reset empty state */
+            td.empty-state {
+                padding-left: 0 !important;
+                text-align: center !important;
+                justify-content: center;
+            }
+
+            td.empty-state:before {
+                display: none;
+            }
+
+            .content-card {
+                padding: 20px 15px;
+            }
+
+            .success-box {
+                position: fixed !important;
+                top: 20px;
+                /* Position absolute to viewport */
+                left: 5%;
+                right: 5%;
+                width: 90% !important;
+                z-index: 10000;
+                /* High enough to be over everything */
+                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+                backdrop-filter: blur(20px);
+                background: var(--glass-card) !important;
+                border: 1px solid var(--glass-border) !important;
+                border-left: 5px solid #48bb78 !important;
+                /* Initial state: Hidden above */
+                opacity: 0;
+                transform: translateY(-120%);
+                /* Performance optimized animation */
+                animation: slideDownToast 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+                margin: 0 !important;
+            }
+        }
+
+        @keyframes slideDownToast {
+            from {
+                transform: translateY(-120%);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* ── Notification Bell Badge ───────────────────────── */
+        .notif-bell-wrap {
+            position: relative;
+        }
+
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #e53e3e;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            animation: badgePop 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            display: none;
+        }
+
+        @keyframes badgePop {
+            0% {
+                transform: scale(0.5);
+                opacity: 0;
+            }
+
+            80% {
+                transform: scale(1.25);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Notification History Panel ────────────────────── */
+        .notif-panel {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            width: 340px;
+            max-height: 480px;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+            z-index: 9998;
+            overflow: hidden;
+            display: none;
+            flex-direction: column;
+            animation: fadeSlideDown 0.25s ease;
+        }
+
+        @keyframes fadeSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notif-panel.open {
+            display: flex;
+        }
+
+        .notif-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .notif-panel-clear {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .notif-panel-clear:hover {
+            color: #e53e3e;
+        }
+
+        .notif-panel-body {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .notif-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 13px;
+            animation: fadeSlideDown 0.2s ease;
+        }
+
+        .notif-item:last-child {
+            border-bottom: none;
+        }
+
+        .notif-item-icon {
+            font-size: 20px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .notif-item-text {
+            flex: 1;
+        }
+
+        .notif-item-title {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .notif-item-sub {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .notif-item-time {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .notif-empty {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .custom-file-wrapper {
+            margin-top: 10px;
+        }
+
+        .compact-upload-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .custom-file-input {
+            display: none;
+        }
+
+        .attach-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            border-radius: 12px;
+            background: rgba(56, 202, 202, 0.08);
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            height: 48px;
+        }
+
+        .attach-btn:hover {
+            background: var(--accent-color);
+            color: var(--btn-text);
+            box-shadow: 0 4px 12px rgba(56, 202, 202, 0.2);
+        }
+
+        .file-info-pill {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--glass-border);
+            padding: 0 15px;
+            border-radius: 12px;
+            height: 48px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .file-name-text {
+            max-width: 180px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-color);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .file-remove-btn {
+            background: rgba(229, 62, 62, 0.1);
+            color: #e53e3e;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 18px;
+            transition: 0.2s;
+        }
+
+        .file-remove-btn:hover {
+            background: #e53e3e;
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .row-submit-btn {
+            display: none;
+            background: var(--accent-color);
+            color: var(--btn-text);
+            border: none;
+            padding: 0 25px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            height: 48px;
+            transition: all 0.2s ease;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .row-submit-btn:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(56, 202, 202, 0.3);
+        }
+
+        .custom-file-wrapper.has-file .attach-btn {
+            display: none;
+        }
+
+        .custom-file-wrapper.has-file .file-info-pill {
+            display: flex;
+        }
+
+        .custom-file-wrapper.has-file .row-submit-btn {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Filter Styles */
+        .filter-wrap {
+            position: relative;
+        }
+
+        .filter-btn {
+            width: 42px;
+            height: 42px;
+            background: rgba(56, 202, 202, 0.1);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-color);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.2s;
+            font-size: 18px;
+        }
+
+        .filter-btn:hover {
+            background: rgba(56, 202, 202, 0.2);
+            border-color: var(--accent-color);
+        }
+
+        .filter-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 200px;
+            background: var(--glass-card);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: none;
+            padding: 8px;
+            animation: fadeIn 0.15s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        .filter-dropdown.open {
+            display: block;
+        }
+
+        .filter-item {
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: var(--text-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s;
+        }
+
+        .filter-item:hover {
+            background: rgba(56, 202, 202, 0.1);
+            color: var(--accent-color);
+        }
+
+        .filter-item.active {
+            background: rgba(56, 202, 202, 0.15);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .count-pill {
+            font-size: 11px;
+            background: var(--input-bg);
+            padding: 2px 8px;
+            border-radius: 10px;
+            color: var(--text-muted);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="nav-logo">
+            <span style="font-size:24px; color: var(--accent-color);">⚡</span> VolunteerManager
+        </div>
+        <div class="nav-actions">
+            <div class="notif-bell-wrap">
+                <button class="icon-btn" id="notif-bell-btn" onclick="toggleNotifPanel()"
+                    title="Notifications">🔔</button>
+                <span class="notif-badge" id="notif-badge">0</span>
+            </div>
+            <button class="icon-btn" onclick="toggleTheme()">🌗</button>
+
+            <!-- Account Section -->
+            <div class="account-wrap">
+                <button class="icon-btn" onclick="toggleAccountDropdown()" title="Account Settings">👤</button>
+                <div id="account-dropdown" class="account-dropdown">
+                    <div class="account-info">
+                        <span class="label">Logged in as</span>
+                        <span class="username">{{ user }}</span>
+                    </div>
+                    <a href="javascript:void(0)" class="dropdown-item" onclick="showChangePasswordModal()">
+                        <span>🔑</span> Change Password
+                    </a>
+                    <a href="/logout" class="dropdown-item logout">
+                        <span>🚪</span> Sign Out
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- Notification History Panel -->
+    <div class="notif-panel" id="notif-panel">
+        <div class="notif-panel-header">
+            <span>🔔 Notifications</span>
+            <button class="notif-panel-clear" onclick="clearNotifications()">Clear all</button>
+        </div>
+        <div class="notif-panel-body" id="notif-panel-body">
+            <div class="notif-empty" id="notif-empty">No notifications yet</div>
+        </div>
+    </div>
+    <main class="container">
+        <!-- Horizontal Tab Menu -->
+        <div class="tab-nav-wrapper">
+            <button class="nav-arrow left" onclick="scrollTabs('left')" aria-label="Scroll Left">❮</button>
+            <section class="tab-menu" id="tab-menu-list">
+                <div class="tab-card active" onclick="switchTab('volunteer')" id="btn-volunteer">
+                    <span class="icon">📝</span>
+                    <span class="title">Add Volunteer</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('guest')" id="btn-guest">
+                    <span class="icon">🎟️</span>
+                    <span class="title">Add Guest</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('view-volunteers'); fetchVolunteers();"
+                    id="btn-view-volunteers">
+                    <span class="icon">👥</span>
+                    <span class="title">Volunteers Grid</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('view-guests'); fetchGuests();" id="btn-view-guests">
+                    <span class="icon">🗂️</span>
+                    <span class="title">Guests Log</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('qr-setup')" id="btn-qr-setup">
+                    <span class="icon">🖨️</span>
+                    <span class="title">Generate QRs</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('link-qr')" id="btn-link-qr">
+                    <span class="icon">🔗</span>
+                    <span class="title">Link ID Cards</span>
+                </div>
+                <div class="tab-card" onclick="switchTab('assign-guest')" id="btn-assign-guest">
+                    <span class="icon">🤝</span>
+                    <span class="title">Assign Guests</span>
+                </div>
+
+                {% if is_admin %}
+                <div class="tab-card admin-tab" onclick="switchTab('admin-panel')" id="btn-admin-panel">
+                    <span class="icon">🔐</span>
+                    <span class="title">Admin Panel</span>
+                </div>
+                {% endif %}
+            </section>
+            <button class="nav-arrow right" onclick="scrollTabs('right')" aria-label="Scroll Right">❯</button>
+        </div>
+
+
+        <!-- 1. Add Volunteer Form -->
+        <section id="volunteer" class="tab-content active">
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <!-- Manual Entry Card -->
+                <div class="content-card" style="flex: 1; min-width: 300px;">
+                    <h3>Register Internally</h3>
+                    <form action="/register_volunteer" method="POST" style="max-width: 500px;">
+                        <div class="input-group">
+                            <label>Registration Number</label>
+                            <input type="text" name="reg_no" placeholder="Enter registration number" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" name="name" placeholder="Enter full name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Class</label>
+                            <input type="text" name="class" placeholder="Enter class" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" placeholder="10-digit phone number" pattern="[0-9]{10}"
+                                maxlength="10" minlength="10" title="Must be exactly 10 digits" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" placeholder="Enter email address" required>
+                        </div>
+                        <button type="submit" class="submit-btn">Register Volunteer</button>
+                        {% with messages = get_flashed_messages(category_filter=["success"]) %}
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="success-box flash-message"
+                            style="display:block; width:100%; text-align:center; box-sizing:border-box;">
+                            <p>✅ {{ message }}</p>
+                        </div>
+                        {% endfor %}
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const btn = document.getElementById('btn-volunteer');
+                                if (btn) btn.click();
+                                const flashes = document.querySelectorAll('.flash-message');
+                                if (flashes.length > 0) {
+                                    setTimeout(() => {
+                                        flashes[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    }, 50); // slight delay to ensure tab is visible first
+                                }
+                                flashes.forEach(box => {
+                                    setTimeout(() => {
+                                        box.style.transition = 'opacity 0.5s ease-out';
+                                        box.style.opacity = '0';
+                                        setTimeout(() => box.remove(), 500);
+                                    }, 4000); // Increased time slightly so user can read it after scrolling
+                                });
+                            });
+                        </script>
+                        {% endif %}
+                        {% endwith %}
+                    </form>
+                </div>
+                <!-- CSV Upload Card -->
+                <div class="content-card" style="flex: 0 1 auto; width: fit-content; min-width: 300px; background: rgba(56, 202, 202, 0.03); align-self: flex-start;">
+                    <h3>Bulk Upload CSV</h3>
+                    <p style="color:var(--text-muted); font-size: 14px; margin-bottom: 20px;">Upload a `.csv` file
+                        ensuring you have exact <strong>Reg_No, Name, Class, Phone, Email</strong> headers.</p>
+                    <form action="/upload_volunteers" method="POST" enctype="multipart/form-data"
+                        style="max-width: 500px;">
+                        <div class="custom-file-wrapper" id="wrapper-vol-file">
+                            <div class="compact-upload-row">
+                                <label for="vol-file-input" class="attach-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round" style="margin-right:4px;">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    Upload CSV File
+                                </label>
+                                <div class="file-info-pill">
+                                    <span class="file-name-text" id="vol-file-name"></span>
+                                    <button type="button" class="file-remove-btn" onclick="clearFile(event, 'vol')"
+                                        title="Remove File">×</button>
+                                </div>
+                                <button type="submit" class="row-submit-btn">Upload & Insert Rows</button>
+                            </div>
+                            <input type="file" id="vol-file-input" name="file" accept=".csv" required
+                                class="custom-file-input" onchange="handleFileSelect(this, 'vol')">
+                        </div>
+                        {% with messages = get_flashed_messages(category_filter=["upload_success"]) %}
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="success-box flash-message-upload"
+                            style="display:block; width:100%; text-align:center; box-sizing:border-box; margin-top:20px;">
+                            <p style="margin-bottom:0;">✅ {{ message }}</p>
+                        </div>
+                        {% endfor %}
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const btn = document.getElementById('btn-volunteer');
+                                if (btn) btn.click();
+                                const flashes = document.querySelectorAll('.flash-message-upload');
+                                flashes.forEach(box => {
+                                    setTimeout(() => {
+                                        box.style.transition = 'opacity 0.5s ease-out';
+                                        box.style.opacity = '0';
+                                        setTimeout(() => box.remove(), 500);
+                                    }, 4000);
+                                });
+                            });
+                        </script>
+                        {% endif %}
+                        {% endwith %}
+                    </form>
+                </div>
+            </div>
+        </section>
+        <!-- 2. Add Guest Form -->
+        <section id="guest" class="tab-content">
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <!-- Manual Entry Card -->
+                <div class="content-card" style="flex: 1; min-width: 300px;">
+                    <h3>Register Internally</h3>
+                    <form action="/register_guest" method="POST" style="max-width: 500px;">
+                        <div class="input-group">
+                            <label>Full Name</label>
+                            <input type="text" name="g_name" placeholder="Enter guest's name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Company Name</label>
+                            <input type="text" name="company" placeholder="Enter company name" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Designation</label>
+                            <input type="text" name="designation" placeholder="Enter designation" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="g_phone" placeholder="10-digit phone number" pattern="[0-9]{10}"
+                                maxlength="10" minlength="10" title="Must be exactly 10 digits" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Email Address</label>
+                            <input type="email" name="email" placeholder="Enter email address" required>
+                        </div>
+                        <button type="submit" class="submit-btn">Register Guest</button>
+                        {% with messages = get_flashed_messages(category_filter=["guest_success"]) %}
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="success-box flash-message"
+                            style="display:block; width:100%; text-align:center; box-sizing:border-box;">
+                            <p>✅ {{ message }}</p>
+                        </div>
+                        {% endfor %}
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const btn = document.getElementById('btn-guest');
+                                if (btn) btn.click();
+                                const flashes = document.querySelectorAll('.flash-message');
+                                if (flashes.length > 0) {
+                                    setTimeout(() => {
+                                        flashes[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                    }, 50); // slight delay to ensure tab is visible first
+                                }
+                                flashes.forEach(box => {
+                                    setTimeout(() => {
+                                        box.style.transition = 'opacity 0.5s ease-out';
+                                        box.style.opacity = '0';
+                                        setTimeout(() => box.remove(), 500);
+                                    }, 4000); // Increased time slightly so user can read it after scrolling
+                                });
+                            });
+                        </script>
+                        {% endif %}
+                        {% endwith %}
+                    </form>
+                </div>
+                <!-- CSV Upload Card -->
+                <div class="content-card" style="flex: 0 1 auto; width: fit-content; min-width: 300px; background: rgba(56, 202, 202, 0.03); align-self: flex-start;">
+                    <h3>Bulk Upload CSV</h3>
+                    <p style="color:var(--text-muted); font-size: 14px; margin-bottom: 20px;">Upload a `.csv` file
+                        ensuring you have exact <strong>Name, Company, Designation, Phone, Email</strong> headers.</p>
+                    <form action="/upload_guests" method="POST" enctype="multipart/form-data" style="max-width: 500px;">
+                        <div class="custom-file-wrapper" id="wrapper-guest-file">
+                            <div class="compact-upload-row">
+                                <label for="guest-file-input" class="attach-btn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                                        fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                                        stroke-linejoin="round" style="margin-right:4px;">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    Upload CSV File
+                                </label>
+                                <div class="file-info-pill">
+                                    <span class="file-name-text" id="guest-file-name"></span>
+                                    <button type="button" class="file-remove-btn" onclick="clearFile(event, 'guest')"
+                                        title="Remove File">×</button>
+                                </div>
+                                <button type="submit" class="row-submit-btn">Upload & Insert Rows</button>
+                            </div>
+                            <input type="file" id="guest-file-input" name="file" accept=".csv" required
+                                class="custom-file-input" onchange="handleFileSelect(this, 'guest')">
+                        </div>
+                        {% with messages = get_flashed_messages(category_filter=["guest_upload_success"]) %}
+                        {% if messages %}
+                        {% for message in messages %}
+                        <div class="success-box flash-message-upload"
+                            style="display:block; width:100%; text-align:center; box-sizing:border-box; margin-top:20px;">
+                            <p style="margin-bottom:0;">✅ {{ message }}</p>
+                        </div>
+                        {% endfor %}
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const btn = document.getElementById('btn-guest');
+                                if (btn) btn.click();
+                                const flashes = document.querySelectorAll('.flash-message-upload');
+                                flashes.forEach(box => {
+                                    setTimeout(() => {
+                                        box.style.transition = 'opacity 0.5s ease-out';
+                                        box.style.opacity = '0';
+                                        setTimeout(() => box.remove(), 500);
+                                    }, 4000);
+                                });
+                            });
+                        </script>
+                        {% endif %}
+                        {% endwith %}
+                    </form>
+                </div>
+            </div>
+        </section>
+        <!-- 3. View Volunteers Data Grid -->
+        <section id="view-volunteers" class="tab-content">
+            <div class="content-card" style="padding: 20px 0;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 0 30px 20px 30px; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 0;">Volunteers Overview</h3>
+                    <div style="display:flex; gap:10px; align-items:center; max-width: 550px; width: 100%;">
+                        <button id="btn-delete-selected-volunteers" class="submit-btn"
+                            style="padding: 8px 15px; width: auto; font-size: 13px; background:#e53e3e; display:none;"
+                            onclick="deleteSelectedVolunteers()">Delete Selected</button>
+                        <button id="btn-select-volunteers" class="submit-btn"
+                            style="padding: 8px 15px; width: auto; font-size: 13px; background:rgba(56, 202, 202, 0.2); color:var(--text-color);"
+                            onclick="toggleVolunteerSelectionMode()">Select</button>
+
+                        <!-- Filter Component -->
+                        <div class="filter-wrap" id="v-filter-wrap">
+                            <button class="filter-btn" onclick="toggleFilterDropdown('v')" title="Filter by Status">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                                </svg>
+                            </button>
+                            <div class="filter-dropdown" id="v-filter-dropdown">
+                                <div class="filter-item active" onclick="setFilter('v', 'All')">
+                                    <span>All Volunteers</span>
+                                    <span class="count-pill" id="v-count-all">0</span>
+                                </div>
+                                <div class="filter-item" onclick="setFilter('v', 'Free')">
+                                    <span>Free</span>
+                                    <span class="count-pill" id="v-count-free">0</span>
+                                </div>
+                                <div class="filter-item" onclick="setFilter('v', 'Busy')">
+                                    <span>Busy</span>
+                                    <span class="count-pill" id="v-count-busy">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 0; flex:1;">
+                            <input type="text" id="volunteer-grid-search" placeholder="Search by name, ID or reg..."
+                                oninput="searchVolunteersGrid(this.value)" style="padding: 10px 15px; font-size: 14px;">
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="col-v-checkbox" style="display:none; width:40px;"><input type="checkbox"
+                                        onchange="selectAllVolunteers(this.checked)"></th>
+                                <th>Volunteer ID</th>
+                                <th>Reg No</th>
+                                <th>Full Name</th>
+                                <th>Class</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Current Status</th>
+                                <th style="text-align:right;">Quick Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="volunteer-table-body">
+                            <tr>
+                                <td colspan="8" class="empty-state">Loading volunteers...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- 4. View Guests Log -->
+        <section id="view-guests" class="tab-content">
+            <div class="content-card" style="padding: 20px 0;">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; padding: 0 30px 20px 30px; border-bottom: 1px solid var(--glass-border); margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 0;">Guests Overview</h3>
+                    <div style="display:flex; gap:10px; align-items:center; max-width: 550px; width: 100%;">
+                        <button id="btn-delete-selected-guests" class="submit-btn"
+                            style="padding: 8px 15px; width: auto; font-size: 13px; background:#e53e3e; display:none;"
+                            onclick="deleteSelectedGuests()">Delete Selected</button>
+                        <button id="btn-select-guests" class="submit-btn"
+                            style="padding: 8px 15px; width: auto; font-size: 13px; background:rgba(56, 202, 202, 0.2); color:var(--text-color);"
+                            onclick="toggleGuestSelectionMode()">Select</button>
+
+                        <!-- Filter Component -->
+                        <div class="filter-wrap" id="g-filter-wrap">
+                            <button class="filter-btn" onclick="toggleFilterDropdown('g')" title="Filter by Status">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                                </svg>
+                            </button>
+                            <div class="filter-dropdown" id="g-filter-dropdown">
+                                <div class="filter-item active" onclick="setFilter('g', 'All')">
+                                    <span>All Guests</span>
+                                    <span class="count-pill" id="g-count-all">0</span>
+                                </div>
+                                <div class="filter-item" onclick="setFilter('g', 'Waiting')">
+                                    <span>Waiting</span>
+                                    <span class="count-pill" id="g-count-waiting">0</span>
+                                </div>
+                                <div class="filter-item" onclick="setFilter('g', 'Assigned')">
+                                    <span>Assigned</span>
+                                    <span class="count-pill" id="g-count-assigned">0</span>
+                                </div>
+                                <div class="filter-item" onclick="setFilter('g', 'Completed')">
+                                    <span>Completed</span>
+                                    <span class="count-pill" id="g-count-completed">0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-bottom: 0; flex:1;">
+                            <input type="text" id="guest-log-search" placeholder="Search by guest, ID or company..."
+                                oninput="searchGuestsLog(this.value)" style="padding: 10px 15px; font-size: 14px;">
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="col-g-checkbox" style="display:none; width:40px;"><input type="checkbox"
+                                        onchange="selectAllGuests(this.checked)"></th>
+                                <th>Guest ID</th>
+                                <th>Full Name</th>
+                                <th>Company</th>
+                                <th>Designation</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Assigned To</th>
+                                <th>Arrival Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guest-table-body">
+                            <tr>
+                                <td colspan="9" class="empty-state">Loading guests...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <!-- 5. Generate QRs -->
+        <section id="qr-setup" class="tab-content">
+            <div class="content-card" style="max-width: 600px; margin: 0 auto;">
+                <h3>Generate QR Identity Cards</h3>
+                <p style="color:var(--text-muted); margin-bottom: 20px;">Use this tool to automatically generate
+                    randomly secured QR codes. It will be downloaded securely as a PNG ZIP archive suitable for mass
+                    printing.</p>
+                <form action="/generate_qrs" method="POST">
+                    <div class="input-group">
+                        <label>Number of Cards Required</label>
+                        <input type="number" name="count" placeholder="Max 500" min="1" max="500" value="10" required>
+                    </div>
+                    <button type="submit" class="submit-btn" style="width:100%; max-width:none;">⚡ Generate & Download
+                        IDs</button>
+                </form>
+            </div>
+        </section>
+        <!-- 6. Link ID Cards -->
+        <section id="link-qr" class="tab-content">
+            <div class="content-card">
+                <h3>Link Volunteer to Physical ID Card</h3>
+                <p style="color:var(--text-muted); margin-bottom: 20px;">Search for the volunteer receiving the printed
+                    card, then activate the system camera to scan the card they are holding.</p>
+                <div class="input-group" style="max-width: 600px;">
+                    <label>Search Volunteer Registry</label>
+                    <div class="search-results-wrapper">
+                        <input type="text" id="link-v-input" autocomplete="off" placeholder="Type name or ID..."
+                            oninput="handleSearchSelection('link')" onkeydown="handleKeyNavigation(event, 'link')"
+                            style="width: 100%;">
+                        <div id="volunteer-results-dropdown" class="search-results-dropdown"></div>
+                    </div>
+                </div>
+                <div id="link-v-details" class="details-card"
+                    style="display:none; margin-top:20px; border:1px solid var(--border-color); padding:15px; border-radius:10px; background:rgba(255,255,255,0.05);">
+                    <!-- Details will be injected here -->
+                </div>
+            </div>
+        </section>
+        <!-- 7. Assign Guests -->
+        <section id="assign-guest" class="tab-content">
+            <div class="content-card">
+                <h3>Assign Guest Access Route</h3>
+                <p style="color:var(--text-muted); margin-bottom: 20px;">Search for the waiting guest. Then verify their
+                    accompanying volunteer by mapping via the Volunteer's specific printed QR code.</p>
+                <div class="input-group" style="max-width: 600px;">
+                    <label>Search Assigned Guest</label>
+                    <div class="search-results-wrapper">
+                        <input type="text" id="assign-g-input" autocomplete="off" placeholder="Type guest name or ID..."
+                            oninput="handleSearchSelection('assign')" onkeydown="handleKeyNavigation(event, 'assign')"
+                            style="width: 100%;">
+                        <div id="guest-results-dropdown" class="search-results-dropdown"></div>
+                    </div>
+                </div>
+                <div id="assign-g-details" class="details-card"
+                    style="display:none; margin-top:20px; border:1px solid var(--border-color); padding:15px; border-radius:10px; background:rgba(255,255,255,0.05);">
+                    <!-- Details will be injected here -->
+                </div>
+            </div>
+        </section>
+
+        {% if is_admin %}
+        <div id="admin-panel" class="tab-content">
+            <div class="content-card">
+                <div style="display: flex; gap: 40px; flex-wrap: wrap;">
+                    <!-- Left: Add User Form -->
+                    <div style="flex: 1; min-width: 320px;">
+                        <h3>User Creation</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 30px;">Provision a new participant account.
+                            These users will have full dashboard access but cannot view administrative tools.</p>
+
+                        <form id="add-user-form">
+                            <div class="input-group">
+                                <label>New Username</label>
+                                <input type="text" id="new-username" placeholder="e.g., jerin" required>
+                            </div>
+                            <div class="input-group">
+                                <label>New Password</label>
+                                <input type="password" id="new-password" placeholder="••••••••" required>
+                            </div>
+
+                            <div
+                                style="margin-top: 30px; padding: 20px; background: rgba(56, 202, 202, 0.05); border-radius: 12px; border: 1px dashed var(--accent-color);">
+                                <label
+                                    style="display: block; font-size: 13px; font-weight: 600; color: var(--accent-color); margin-bottom: 10px;">Security
+                                    Verification</label>
+                                <div class="input-group" style="margin-bottom: 0;">
+                                    <label>Your Admin Password</label>
+                                    <input type="password" id="admin-verify-password" placeholder="Verify to continue"
+                                        required>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="submit-btn" style="margin-top: 25px; width: 100%;">Create User
+                                Account</button>
+                        </form>
+                    </div>
+
+                    <!-- Right: System Users List -->
+                    <div style="flex: 1.2; min-width: 320px; border-left: 1px solid var(--glass-border); padding-left: 40px;"
+                        class="admin-users-list-container">
+                        <h3>System Registry</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Active participant accounts. Removal
+                            is permanent and takes effect immediately.</p>
+                        <div id="system-users-list" class="user-grid">
+                            <!-- User cards will be injected here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Scanner Overlay Modal -->
+        <div id="scanner-modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; flex-direction:column; align-items:center; justify-content:center;">
+            <div
+                style="background:var(--glass-card); padding:20px; border-radius:15px; width:90%; max-width:500px; text-align:center;">
+                <h3 style="margin-bottom:15px; color:var(--text-color);" id="scanner-title">Scan Identity Matrix</h3>
+                <div id="reader" style="width:100%; border-radius:10px; overflow:hidden; background:white;"></div>
+                <button onclick="closeScanner()"
+                    style="margin-top:15px; background:#e53e3e; color:white; border:none; padding:10px 20px; border-radius:8px; cursor:pointer; font-weight:bold; width:100%;">Deactivate
+                    Camera Pipeline</button>
+            </div>
+        </div>
+        <!-- Confirm Assignment Modal -->
+        <div id="confirm-assign-modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+            <div
+                style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                <h3 style="margin-bottom:15px; color:var(--accent-color);">Confirm Assignment</h3>
+                <p style="color:var(--text-muted); font-size:14px; margin-bottom: 20px;">Please verify the volunteer
+                    linked to the scanned physical ID.</p>
+                <div id="confirm-v-details"
+                    style="background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); padding:15px; border-radius:10px; text-align:left; margin-bottom: 20px;">
+                    <!-- Details will be injected here -->
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="cancelAssignment()"
+                        style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Cancel</button>
+                    <button id="btn-final-assign"
+                        style="flex:1; background:var(--accent-color); color:var(--btn-text); border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Assign
+                        Guest</button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Details Modal -->
+        <div id="mobile-details-modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:9999; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+            <div
+                style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:left; box-shadow: 0 10px 25px rgba(0,0,0,0.5); position: relative;">
+                <button onclick="closeMobileModal()"
+                    style="position:absolute; top:15px; right:15px; background:none; border:none; color:var(--text-color); font-size:24px; cursor:pointer; line-height:1;">×</button>
+                <h3 style="margin-bottom:15px; color:var(--accent-color);" id="mobile-modal-title">Details</h3>
+                <div id="mobile-modal-content"
+                    style="background:rgba(255,255,255,0.03); border:1px solid var(--glass-border); padding:15px; border-radius:10px; margin-bottom: 20px;">
+                    <!-- Details will be injected here -->
+                </div>
+                <div id="mobile-modal-actions" style="display: flex; gap: 10px;">
+                    <!-- Actions injected here -->
+                </div>
+            </div>
+        </div>
+        <!-- Status Choice Modal for Unlinking -->
+        <div id="status-choice-modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10001; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+            <div
+                style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                <div style="font-size:40px; margin-bottom:20px;">📋</div>
+                <h3 style="margin-bottom:15px; color:var(--accent-color);">Update Guest Status</h3>
+                <p style="color:var(--text-color); margin-bottom: 25px; line-height: 1.5; font-size:15px;">Volunteer
+                    unassigned. How would you like to mark this guest's current status?</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <button id="btn-mark-completed"
+                        style="background:rgba(72, 187, 120, 0.2); color:#48bb78; border:1px solid rgba(72, 187, 120, 0.3); padding:14px; border-radius:10px; cursor:pointer; font-weight:bold; transition:0.2s;">✅
+                        Mark as Completed</button>
+                    <button id="btn-mark-waiting"
+                        style="background:rgba(236, 201, 75, 0.2); color:#ecc94b; border:1px solid rgba(236, 201, 75, 0.3); padding:14px; border-radius:10px; cursor:pointer; font-weight:bold; transition:0.2s;">⏳
+                        Return to Waiting</button>
+                    <button onclick="closeStatusChoiceModal()"
+                        style="background:transparent; color:var(--text-muted); border:1px solid var(--glass-border); padding:12px; border-radius:10px; cursor:pointer; font-weight:500; margin-top:10px;">Cancel
+                        Unlink</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Confirm Modal -->
+        <div id="custom-confirm-modal"
+            style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
+            <div
+                style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:90%; max-width:400px; text-align:center; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                <div id="confirm-modal-icon" style="font-size:40px; margin-bottom:20px;">⚠️</div>
+                <h3 style="margin-bottom:15px; color:var(--accent-color);">Confirmation Required</h3>
+                <p id="confirm-modal-msg"
+                    style="color:var(--text-color); margin-bottom: 25px; line-height: 1.5; font-size:15px;"></p>
+                <div style="display: flex; gap: 10px;">
+                    <button onclick="closeConfirmModal()"
+                        style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Cancel</button>
+                    <button id="btn-confirm-action"
+                        style="flex:1; background:#e53e3e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <!-- Toast Notification Container -->
+    <div id="toast-container"
+        style="position:fixed; bottom:30px; right:30px; z-index:99999; display:flex; flex-direction:column; gap:12px;">
+    </div>
+    <div id="auth-metadata" style="display:none;" data-is-admin="{{ 'true' if is_admin else 'false' }}"></div>
+
+    <!-- Change Password Modal -->
+    <div id="change-password-modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:10000; flex-direction:column; align-items:center; justify-content:center; backdrop-filter: blur(8px);">
+        <div
+            style="background:var(--glass-card); border: 1px solid var(--glass-border); padding:30px; border-radius:15px; width:95%; max-width:400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <h3 style="margin-bottom:10px; color:var(--accent-color);">Change Account Password</h3>
+            <p style="color:var(--text-muted); font-size:14px; margin-bottom: 25px;">Update your credentials to maintain
+                account security.</p>
+
+            <form id="change-password-form">
+                <div class="input-group">
+                    <label>Current Password</label>
+                    <input type="password" id="old-password" placeholder="••••••••" required>
+                </div>
+                <div class="input-group">
+                    <label>New Password</label>
+                    <input type="password" id="new-password-val" placeholder="••••••••" required>
+                </div>
+                <div class="input-group">
+                    <label>Confirm New Password</label>
+                    <input type="password" id="confirm-password-val" placeholder="••••••••" required>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button type="button" onclick="closeChangePasswordModal()"
+                        style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Cancel</button>
+                    <button type="submit"
+                        style="flex:1; background:var(--accent-color); color:var(--btn-text); border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // --- Tab Navigation Engine ---
+        function scrollTabs(direction) {
+            const menu = document.getElementById('tab-menu-list');
+            if (menu) {
+                const scrollAmount = 350;
+                const scrollLeft = direction === 'left' ? -scrollAmount : scrollAmount;
+                menu.scrollBy({ left: scrollLeft, behavior: 'smooth' });
+            }
+        }
+
+        function updateTabArrows() {
+            const menu = document.getElementById('tab-menu-list');
+            const leftArrow = document.querySelector('.nav-arrow.left');
+            const rightArrow = document.querySelector('.nav-arrow.right');
+
+            if (!menu || !leftArrow || !rightArrow) return;
+
+            const scrollLeft = menu.scrollLeft;
+            const maxScroll = menu.scrollWidth - menu.clientWidth;
+
+            // Show left arrow if scrolled away from the start
+            if (scrollLeft > 10) {
+                leftArrow.classList.add('visible');
+            } else {
+                leftArrow.classList.remove('visible');
+            }
+
+            // Show right arrow if there is more to scroll
+            if (scrollLeft < maxScroll - 10) {
+                rightArrow.classList.add('visible');
+            } else {
+                rightArrow.classList.remove('visible');
+            }
+        }
+
+        // Setup Theme
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        // Account Dropdown
+        function toggleAccountDropdown() {
+            document.getElementById('account-dropdown').classList.toggle('open');
+        }
+
+        // Close dropdown when clicking outside
+        window.addEventListener('click', function (e) {
+            if (!e.target.closest('.account-wrap')) {
+                const dropdown = document.getElementById('account-dropdown');
+                if (dropdown) dropdown.classList.remove('open');
+            }
+        });
+
+        // --- Password Change Flow ---
+        function showChangePasswordModal() {
+            document.getElementById('change-password-modal').style.display = 'flex';
+            toggleAccountDropdown();
+        }
+        function closeChangePasswordModal() {
+            document.getElementById('change-password-modal').style.display = 'none';
+        }
+        document.getElementById('change-password-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const old_password = document.getElementById('old-password').value;
+            const new_password = document.getElementById('new-password-val').value;
+            const confirm_password = document.getElementById('confirm-password-val').value;
+            if (new_password !== confirm_password) {
+                showToast("❌ New passwords do not match.");
+                return;
+            }
+            fetch('/api/account/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ old_password, new_password, confirm_password })
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (res.error) showToast("❌ " + res.error);
+                    else {
+                        showToast("✅ " + res.message);
+                        closeChangePasswordModal();
+                    }
+                })
+                .catch(err => showToast("❌ Error updating password."));
+        });
+
+        // Tab Switching Engine
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-card').forEach(el => el.classList.remove('active'));
+            
+            const content = document.getElementById(tabId);
+            const btn = document.getElementById('btn-' + tabId);
+            
+            if (content) content.classList.add('active');
+            if (btn) btn.classList.add('active');
+
+            // Auto-fetch users when admin panel is opened
+            if (tabId === 'admin-panel') {
+                fetchSystemUsers();
+            }
+
+            // Ensure arrows are updated if the scroll position changes during tab activation
+            setTimeout(updateTabArrows, 100);
+        }
+
+        // --- Admin: User Management ---
+        function fetchSystemUsers() {
+            const list = document.getElementById('system-users-list');
+            if (!list) return;
+
+            fetch('/api/admin/users')
+                .then(r => r.json())
+                .then(data => {
+                    list.innerHTML = '';
+                    if (!data.users || data.users.length === 0) {
+                        list.innerHTML = '<p style="grid-column: 1/-1; text-align:center; color:var(--text-muted);">No additional users found.</p>';
+                        return;
+                    }
+
+                    data.users.forEach(u => {
+                        const card = document.createElement('div');
+                        card.className = 'user-card';
+                        const isMasterAdmin = u.username === 'admin';
+
+                        card.innerHTML = `
+                        <span class="user-name">${u.username} ${isMasterAdmin ? '<small style="color:var(--accent-color); opacity:0.6;">(System)</small>' : ''}</span>
+                        <button class="user-delete-btn ${isMasterAdmin ? 'disabled' : ''}" 
+                                onclick="deleteSystemUser('${u.username}')" 
+                                title="${isMasterAdmin ? 'Cannot delete master admin' : 'Delete User'}">
+                            🗑️
+                        </button>
+                    `;
+                        list.appendChild(card);
+                    });
+                })
+                .catch(err => {
+                    list.innerHTML = '<p style="color:red;">Error loading users.</p>';
+                });
+        }
+
+        function deleteSystemUser(username) {
+            if (username === 'admin') return;
+
+            showConfirmDialog(`Are you sure you want to remove user "${username}"? They will lose all access immediately.`, function () {
+                fetch('/api/admin/users/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.error) {
+                            showToast("❌ " + res.error);
+                        } else {
+                            showToast("✅ " + res.message);
+                            fetchSystemUsers(); // Refresh list
+                        }
+                    })
+                    .catch(err => showToast("❌ Server error."));
+            });
+        }
+
+        // --- Admin Form Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const isAdmin = document.getElementById('auth-metadata')?.dataset.isAdmin === 'true';
+            if (!isAdmin) return;
+
+            const addUserForm = document.getElementById('add-user-form');
+            if (addUserForm) {
+                addUserForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    // Admin password is asked again to verify (User requirement)
+                    const username = document.getElementById('new-username').value;
+                    const password = document.getElementById('new-password').value;
+                    const admin_password = document.getElementById('admin-verify-password').value;
+
+                    fetch('/api/users/add', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password, admin_password })
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            if (res.error) {
+                                showAlert("Action Denied", "❌ " + res.error);
+                            } else {
+                                showAlert("Account Created", "✅ " + res.message);
+                                addUserForm.reset();
+                                fetchSystemUsers(); // Refresh list
+                            }
+                        })
+                        .catch(err => showAlert("Error", "❌ Could not process request."));
+                });
+            }
+        });
+
+        // --- Filter Engine ---
+        let vStatusFilter = 'All';
+        let gStatusFilter = 'All';
+        let lastVData = [];
+        let lastGData = [];
+
+        function toggleFilterDropdown(type) {
+            const dropdown = document.getElementById(type + '-filter-dropdown');
+            const isOpen = dropdown.classList.contains('open');
+            // Close all first
+            document.querySelectorAll('.filter-dropdown').forEach(d => d.classList.remove('open'));
+            if (!isOpen) dropdown.classList.add('open');
+        }
+
+        function setFilter(type, status) {
+            if (type === 'v') {
+                vStatusFilter = status;
+                updateFilterUI('v');
+                renderVolunteersTable(lastVData);
+            } else {
+                gStatusFilter = status;
+                updateFilterUI('g');
+                renderGuestsTable(lastGData);
+            }
+            document.querySelectorAll('.filter-dropdown').forEach(d => d.classList.remove('open'));
+        }
+
+        function updateFilterUI(type) {
+            const dropdown = document.getElementById(type + '-filter-dropdown');
+            const currentStatus = type === 'v' ? vStatusFilter : gStatusFilter;
+            const items = dropdown.querySelectorAll('.filter-item');
+            items.forEach(item => {
+                const statusText = item.querySelector('span:first-child').innerText;
+                if (statusText === currentStatus || (currentStatus === 'All' && statusText.includes('All'))) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            const btn = document.querySelector(`#${type}-filter-wrap .filter-btn span:last-child`);
+            // btn.innerText = currentStatus === 'All' ? 'Filter' : currentStatus;
+        }
+
+        function updateFilterCounts(type, data) {
+            if (type === 'v') {
+                const total = data.length;
+                const free = data.filter(v => v.status === 'Free').length;
+                const busy = data.filter(v => v.status === 'Busy').length;
+                document.getElementById('v-count-all').innerText = total;
+                document.getElementById('v-count-free').innerText = free;
+                document.getElementById('v-count-busy').innerText = busy;
+            } else {
+                const total = data.length;
+                const waiting = data.filter(g => g.status === 'Waiting').length;
+                const assigned = data.filter(g => g.status === 'Assigned').length;
+                const completed = data.filter(g => g.status === 'Completed').length;
+                document.getElementById('g-count-all').innerText = total;
+                document.getElementById('g-count-waiting').innerText = waiting;
+                document.getElementById('g-count-assigned').innerText = assigned;
+                document.getElementById('g-count-completed').innerText = completed;
+            }
+        }
+
+        // Fetch Volunteers API
+        function fetchVolunteers(data = null) {
+            const tbody = document.getElementById('volunteer-table-body');
+            // If data is provided (from search), use it directly. Otherwise fetch all.
+            if (data) {
+                lastVData = data;
+                updateFilterCounts('v', data);
+                renderVolunteersTable(data);
+                return;
+            }
+            if (tbody.innerHTML.trim() === '' || tbody.innerHTML.includes('No volunteers found') || tbody.innerHTML.includes('Loading')) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Loading actual database rows...</td></tr>';
+            }
+            fetch('/api/volunteers')
+                .then(response => response.json())
+                .then(data => {
+                    lastVData = data;
+                    updateFilterCounts('v', data);
+                    renderVolunteersTable(data);
+                })
+                .catch(error => {
+                    console.error(error);
+                    document.getElementById('volunteer-table-body').innerHTML = '<tr><td colspan="8" class="empty-state" style="color:red;">Error connecting to API.</td></tr>';
+                });
+        }
+        function renderVolunteersTable(data) {
+            const tbody = document.getElementById('volunteer-table-body');
+            tbody.innerHTML = '';
+
+            let filteredData = data;
+            if (vStatusFilter !== 'All') {
+                filteredData = data.filter(v => v.status === vStatusFilter);
+            }
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No ${vStatusFilter !== 'All' ? vStatusFilter : ''} volunteers found.</td></tr>`;
+                return;
+            }
+            filteredData.forEach(v => {
+                const tr = document.createElement('tr');
+                tr.onclick = function (e) {
+                    if (!e.target.closest('button')) {
+                        showVolDetailsModal(v);
+                    }
+                };
+                const isBusy = v.status === 'Busy';
+                const badgeClass = isBusy ? 'badge busy' : 'badge free';
+                const checkboxDisplay = typeof volunteerSelectionMode !== 'undefined' && volunteerSelectionMode ? 'table-cell' : 'none';
+                tr.innerHTML = `
+                    <td class="col-v-checkbox" style="display:${checkboxDisplay}; width:40px;" onclick="event.stopPropagation()"><input type="checkbox" class="row-select row-v-select" data-id="${v.v_id}"></td>
+                    <td data-label="Volunteer ID" class="col-id"><strong style="color:var(--text-color);">${v.v_id}</strong></td>
+                    <td data-label="Reg No">${v.reg_no || '-'}</td>
+                    <td data-label="Full Name" class="col-name">${v.name}</td>
+                    <td data-label="Class">${v.class || '-'}</td>
+                    <td data-label="Phone">${v.phone || '-'}</td>
+                    <td data-label="Email">${v.email || '-'}</td>
+                    <td data-label="Current Status"><span class="${badgeClass}" id="status-${v.v_id}">${v.status}</span></td>
+                    <td data-label="Quick Actions" style="text-align:right;">
+                        ${v.has_card === 1 ? `<button class="action-icon-btn" onclick="openUnlinkScanner('${v.v_id}')" title="Unlink Card" style="color:#e5a03e;">📇</button>` : '-'}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        const searchVolunteersGrid = debounce((query) => {
+            if (!query) {
+                fetchVolunteers();
+                return;
+            }
+            fetch(`/api/volunteers/search?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(data => fetchVolunteers(data))
+                .catch(e => console.error(e));
+        });
+        function toggleStatus(vId) {
+            fetch('/api/volunteers/' + vId + '/toggle', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status) {
+                        const badge = document.getElementById('status-' + vId);
+                        badge.innerText = data.status;
+                        if (data.status === 'Busy') {
+                            badge.className = 'badge busy';
+                        } else {
+                            badge.className = 'badge free';
+                        }
+                    }
+                });
+        }
+        function deleteVolunteer(vId) {
+            showConfirmDialog('Delete volunteer entry ' + vId + '? This cannot be undone.', function () {
+                fetch('/api/volunteers/' + vId, { method: 'DELETE' })
+                    .then(r => r.json())
+                    .then(() => fetchVolunteers());
+            });
+        }
+        // Fetch Guests API
+        function fetchGuests(data = null) {
+            const tbody = document.getElementById('guest-table-body');
+            if (data) {
+                lastGData = data;
+                updateFilterCounts('g', data);
+                renderGuestsTable(data);
+                return;
+            }
+            if (tbody.innerHTML.trim() === '' || tbody.innerHTML.includes('No guests found') || tbody.innerHTML.includes('Loading')) {
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state">Loading actual database rows...</td></tr>';
+            }
+            fetch('/api/guests')
+                .then(response => response.json())
+                .then(data => {
+                    lastGData = data;
+                    updateFilterCounts('g', data);
+                    renderGuestsTable(data);
+                })
+                .catch(error => {
+                    console.error(error);
+                    document.getElementById('guest-table-body').innerHTML = '<tr><td colspan="10" class="empty-state" style="color:red;">Error connecting to API.</td></tr>';
+                });
+        }
+        function renderGuestsTable(data) {
+            const tbody = document.getElementById('guest-table-body');
+            tbody.innerHTML = '';
+
+            let filteredData = data;
+            if (gStatusFilter !== 'All') {
+                filteredData = data.filter(g => g.status === gStatusFilter);
+            }
+
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No ${gStatusFilter !== 'All' ? gStatusFilter : ''} guests found.</td></tr>`;
+                return;
+            }
+            filteredData.forEach(g => {
+                const tr = document.createElement('tr');
+                tr.onclick = function (e) {
+                    if (!e.target.closest('button')) {
+                        showGuestDetailsModal(g);
+                    }
+                };
+                let badgeClass = 'badge waiting';
+                if (g.status === 'Assigned') badgeClass = 'badge assigned';
+                if (g.status === 'Completed') badgeClass = 'badge completed';
+                const checkboxDisplay = typeof guestSelectionMode !== 'undefined' && guestSelectionMode ? 'table-cell' : 'none';
+                const arrivalDate = g.arrival_time || '-';
+                tr.innerHTML = `
+                    <td class="col-g-checkbox" style="display:${checkboxDisplay}; width:40px;" onclick="event.stopPropagation()"><input type="checkbox" class="row-select row-g-select" data-id="${g.g_id}"></td>
+                    <td data-label="Guest ID" class="col-id"><strong style="color:var(--text-color);">#${g.g_id}</strong></td>
+                    <td data-label="Full Name" class="col-name">${g.g_name}</td>
+                    <td data-label="Company">${g.company || '-'}</td>
+                    <td data-label="Designation">${g.designation || '-'}</td>
+                    <td data-label="Phone">${g.g_phone || '-'}</td>
+                    <td data-label="Email">${g.email || '-'}</td>
+                    <td data-label="Assigned To">${g.assigned_v_id ? `<button style="color:var(--accent-color); font-weight:bold; padding:4px 8px; border-radius:6px; background:rgba(56, 202, 202, 0.1); border:1px solid rgba(56, 202, 202, 0.2); cursor:pointer; font-size:13px; transition:0.2s;" onmouseover="this.style.background='rgba(56, 202, 202, 0.2)'" onmouseout="this.style.background='rgba(56, 202, 202, 0.1)'" onclick="fetchVolunteerPopup('${g.assigned_v_id}', false, '${g.g_id}')">${g.assigned_v_id}</button>` : '-'}</td>
+                    <td data-label="Arrival Time">${arrivalDate}</td>
+                    <td data-label="Status"><span class="${badgeClass}" id="g-status-${g.g_id}">${g.status}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+        const searchGuestsLog = debounce((query) => {
+            if (!query) {
+                fetchGuests();
+                return;
+            }
+            fetch(`/api/guests/search?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(data => fetchGuests(data))
+                .catch(e => console.error(e));
+        });
+        function toggleGuestStatus(gId) {
+            fetch('/api/guests/' + gId + '/toggle', { method: 'POST' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status) {
+                        const badge = document.getElementById('g-status-' + gId);
+                        badge.innerText = data.status;
+                        if (data.status === 'Assigned') {
+                            badge.className = 'badge assigned';
+                        } else if (data.status === 'Completed') {
+                            badge.className = 'badge completed';
+                        } else {
+                            badge.className = 'badge waiting';
+                        }
+                    }
+                });
+        }
+        function deleteGuest(gId) {
+            showConfirmDialog('Delete guest entry ' + gId + '? This cannot be undone.', function () {
+                fetch('/api/guests/' + gId, { method: 'DELETE' })
+                    .then(r => r.json())
+                    .then(() => fetchGuests());
+            });
+        }
+        // Real-Time Socket.io Implementation
+        const socket = io();
+        socket.on('volunteers_updated', () => {
+            if (document.getElementById('view-volunteers').classList.contains('active')) {
+                fetchVolunteers();
+            }
+            populateDatalists();
+        });
+        socket.on('guests_updated', () => {
+            if (document.getElementById('view-guests').classList.contains('active')) {
+                fetchGuests();
+            }
+            populateDatalists();
+        });
+        socket.on('assignment_notification', (data) => {
+            const msg = `Volunteer <strong>${data.volunteer_name}</strong> assigned to guest <strong>${data.guest_name}</strong>`;
+            showToast(`🎯 ${msg}`);
+            addNotification('🎯', 'Volunteer Assigned', `${data.volunteer_name} → ${data.guest_name}`);
+        });
+        socket.on('link_notification', (data) => {
+            const msg = `<strong>${data.volunteer_name}</strong>'s ID card was linked`;
+            showToast(`🔗 ${msg}`);
+            addNotification('🔗', 'ID Card Linked', `${data.volunteer_name} — card registered`);
+        });
+        // State Management
+        let globalVolunteers = [];
+        let globalGuests = [];
+        let selectedTargetId = null;
+        let html5QrcodeScanner = null;
+        let currentScannerMode = 'link';
+        // Debounce Helper
+        function debounce(func, timeout = 300) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { func.apply(this, args); }, timeout);
+            };
+        }
+        // Live Search for Custom Dropdowns
+        let currentHighlightIndex = -1;
+        const performLiveSearch = debounce((type, query, filter = false) => {
+            const dropdownId = type === 'volunteer' ? 'volunteer-results-dropdown' : 'guest-results-dropdown';
+            const dropdown = document.getElementById(dropdownId);
+            if (!query || query.length < 1) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            const endpoint = type === 'volunteer' ? '/api/volunteers/search' : '/api/guests/search';
+            let url = `${endpoint}?q=${encodeURIComponent(query)}`;
+            if (filter) {
+                if (type === 'volunteer') url += '&unlinked_only=true';
+                else url += '&unassigned_only=true';
+            }
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    renderSearchSuggestions(type, data);
+                })
+                .catch(e => console.error("Search failed", e));
+        });
+        function renderSearchSuggestions(type, data) {
+            const dropdownId = type === 'volunteer' ? 'volunteer-results-dropdown' : 'guest-results-dropdown';
+            const dropdown = document.getElementById(dropdownId);
+            dropdown.innerHTML = '';
+            currentHighlightIndex = -1;
+            if (data.length === 0) {
+                dropdown.style.display = 'none';
+                return;
+            }
+            if (type === 'volunteer') globalVolunteers = data;
+            else globalGuests = data;
+            data.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'search-result-item';
+                if (type === 'guest' && item.assigned_v_id) {
+                    div.classList.add('assigned-item');
+                    div.style.opacity = '0.5';
+                    div.style.cursor = 'not-allowed';
+                }
+                div.id = `${type}-item-${index}`;
+                const name = type === 'volunteer' ? item.name : item.g_name;
+                let subtext = type === 'volunteer'
+                    ? `ID: ${item.v_id} | Reg: ${item.reg_no || '-'}`
+                    : `ID: #${item.g_id} | ${item.company || 'Private Guest'}`;
+                
+                if (type === 'guest' && item.assigned_v_id) {
+                    subtext += ` | <span style="color:#e53e3e; font-weight:bold;">ALREADY ASSIGNED</span>`;
+                }
+
+                div.innerHTML = `
+                    <span class="search-result-name">${name}</span>
+                    <span class="search-result-meta">${subtext}</span>
+                `;
+                if (!(type === 'guest' && item.assigned_v_id)) {
+                    div.onclick = () => selectSuggestion(type, index);
+                }
+                dropdown.appendChild(div);
+            });
+            dropdown.style.display = 'block';
+        }
+        function handleKeyNavigation(e, mode) {
+            const type = mode === 'link' ? 'volunteer' : 'guest';
+            const data = type === 'volunteer' ? globalVolunteers : globalGuests;
+            const dropdown = document.getElementById(`${type}-results-dropdown`);
+            if (dropdown.style.display === 'none' || data.length === 0) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                currentHighlightIndex = Math.min(currentHighlightIndex + 1, data.length - 1);
+                updateHighlight(type, data.length);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                currentHighlightIndex = Math.max(currentHighlightIndex - 1, 0);
+                updateHighlight(type, data.length);
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (currentHighlightIndex >= 0) {
+                    selectSuggestion(type, currentHighlightIndex);
+                }
+            } else if (e.key === 'Escape') {
+                dropdown.style.display = 'none';
+            }
+        }
+        function updateHighlight(type, count) {
+            for (let i = 0; i < count; i++) {
+                const el = document.getElementById(`${type}-item-${i}`);
+                if (el) el.classList.remove('highlighted');
+            }
+            const active = document.getElementById(`${type}-item-${currentHighlightIndex}`);
+            if (active) {
+                active.classList.add('highlighted');
+                active.scrollIntoView({ block: 'nearest' });
+            }
+        }
+        function selectSuggestion(type, index) {
+            const data = type === 'volunteer' ? globalVolunteers : globalGuests;
+            const item = data[index];
+            if (!item) return;
+            const dropdown = document.getElementById(`${type}-results-dropdown`);
+            dropdown.style.display = 'none';
+            if (type === 'volunteer') {
+                selectedTargetId = item.v_id;
+                document.getElementById('link-v-input').value = item.name;
+                document.getElementById('link-v-details').innerHTML = `
+                    <div style="text-align:left;">
+                        <h4 style="margin-bottom:10px; color:var(--primary-color);">Volunteer Verified</h4>
+                        <p><strong>Name:</strong> ${item.name}</p>
+                        <p><strong>Reg No:</strong> ${item.reg_no || '-'}</p>
+                        <p><strong>Class:</strong> ${item.class || '-'}</p>
+                        <p><strong>Status:</strong> ${item.status}</p>
+                        <button class="submit-btn" onclick="openScanner('link')" style="width:100%; margin-top:15px;">📷 Scan Card Link</button>
+                    </div>
+                `;
+                document.getElementById('link-v-details').style.display = 'block';
+            } else {
+                selectedTargetId = item.g_id;
+                document.getElementById('assign-g-input').value = item.g_name;
+                document.getElementById('assign-g-details').innerHTML = `
+                    <div style="text-align:left;">
+                        <h4 style="margin-bottom:10px; color:var(--primary-color);">Guest Verified</h4>
+                        <p><strong>Name:</strong> ${item.g_name}</p>
+                        <p><strong>Company:</strong> ${item.company || '-'}</p>
+                        <p><strong>Phone:</strong> ${item.g_phone || '-'}</p>
+                        <button class="submit-btn" onclick="openScanner('assign')" style="width:100%; margin-top:15px;">📷 Scan Companion ID</button>
+                    </div>
+                `;
+                document.getElementById('assign-g-details').style.display = 'block';
+            }
+        }
+        function handleSearchSelection(mode) {
+            const inputId = mode === 'link' ? 'link-v-input' : 'assign-g-input';
+            const input = document.getElementById(inputId);
+            // 'link' mode searches for unlinked volunteers, 'assign' mode searches for unassigned guests
+            performLiveSearch(mode === 'link' ? 'volunteer' : 'guest', input.value, true);
+        }
+        // Close dropdowns on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-results-wrapper')) {
+                document.querySelectorAll('.search-results-dropdown').forEach(d => d.style.display = 'none');
+            }
+            if (!e.target.closest('.filter-wrap')) {
+                document.querySelectorAll('.filter-dropdown').forEach(d => d.classList.remove('open'));
+            }
+        });
+        // Search Datalist Initializations (Reserved for legacy if needed)
+        function populateDatalists() { }
+        // Camera QR Pipeline
+        function openUnlinkScanner(v_id) {
+            closeMobileModal(); // Close if originating from mobile ui!
+            selectedTargetId = v_id;
+            openScanner('unlink_qr');
+        }
+        function openScanner(mode) {
+            currentScannerMode = mode;
+            if (!selectedTargetId) {
+                showToast("❌ Please select a target guest first from the Guest Action Menu.");
+                return;
+            }
+            let sTitle = '';
+            if (mode === 'link') sTitle = `Assigning Card to Volunteer ID: ${selectedTargetId}`;
+            else if (mode === 'unlink_qr') sTitle = `Verifying Card for Volunteer ID: ${selectedTargetId}`;
+            else sTitle = `Verifying companion for Guest ID: ${selectedTargetId}`;
+            document.getElementById('scanner-title').innerText = sTitle;
+            document.getElementById('scanner-modal').style.display = 'flex';
+            if (!html5QrcodeScanner) {
+                html5QrcodeScanner = new Html5QrcodeScanner(
+                    "reader",
+                    { fps: 15, qrbox: { width: 250, height: 250 } },
+                    false);
+            }
+            html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        }
+        function closeScanner() {
+            document.getElementById('scanner-modal').style.display = 'none';
+            if (html5QrcodeScanner) {
+                html5QrcodeScanner.clear().catch(e => console.error("Could not clear pipeline", e));
+            }
+        }
+        function onScanFailure(error) {
+            // Ignored to avoid noise
+        }
+        let pendingAssignmentPayload = null;
+        function onScanSuccess(decodedText, decodedResult) {
+            closeScanner();
+            const qr_code = decodedText.trim();
+            const payload = { qr_code: qr_code };
+            if (currentScannerMode === 'link') {
+                pendingAssignmentPayload = { v_id: selectedTargetId, qr_code: qr_code };
+                let volName = document.getElementById('link-v-input').value;
+                document.getElementById('confirm-v-details').innerHTML = `
+                    <p style="margin-bottom:8px;"><strong>Target Volunteer:</strong> <span style="color:var(--text-color);">${volName}</span></p>
+                    <p style="margin-bottom:8px;"><strong>ID:</strong> ${selectedTargetId}</p>
+                    <p style="margin-bottom:8px;"><strong>Scanned QR Matrix:</strong> <code>${qr_code}</code></p>
+                    <p><strong>Action Status:</strong> <span class="badge completed">Ready to Link</span></p>
+                `;
+                document.getElementById('confirm-assign-modal').querySelector('h3').innerText = "Confirm Card Link";
+                document.getElementById('btn-final-assign').innerText = "Link ID Card";
+                document.getElementById('confirm-assign-modal').style.display = 'flex';
+            } else if (currentScannerMode === 'unlink_qr') {
+                fetch('/api/volunteers/' + encodeURIComponent(selectedTargetId) + '/unlink_qr', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ qr_code: qr_code })
+                })
+                    .then(r => r.json())
+                    .then(res => {
+                        if (res.error) showToast("❌ " + res.error);
+                        else showToast("✅ " + res.message);
+                    })
+                    .catch(e => showToast("❌ Error: " + e.message));
+            } else {
+                // ASSIGN MODE
+                fetch('/api/volunteers/by_qr/' + encodeURIComponent(qr_code))
+                    .then(r => r.json())
+                    .then(vol => {
+                        if (vol.error) {
+                            showToast("❌ Error: " + vol.error);
+                        } else {
+                            pendingAssignmentPayload = { g_id: selectedTargetId, qr_code: qr_code };
+                            let badgeClass = vol.status === 'Busy' ? 'badge busy' : 'badge free';
+                            document.getElementById('confirm-v-details').innerHTML = `
+                            <p style="margin-bottom:8px;"><strong>Volunteer:</strong> <span style="color:var(--text-color);">${vol.name}</span></p>
+                            <p style="margin-bottom:8px;"><strong>ID:</strong> ${vol.v_id}</p>
+                            <p style="margin-bottom:8px;"><strong>Class/Reg:</strong> ${vol.class || '-'} (${vol.reg_no || '-'})</p>
+                            <p><strong>Status:</strong> <span class="${badgeClass}">${vol.status}</span></p>
+                        `;
+                            document.getElementById('confirm-assign-modal').querySelector('h3').innerText = "Confirm Assignment";
+                            document.getElementById('btn-final-assign').innerText = "Assign Guest";
+                            document.getElementById('confirm-assign-modal').style.display = 'flex';
+                        }
+                    })
+                    .catch(e => showToast("❌ Network error looking up volunteer ID: " + e.message));
+            }
+        }
+        function cancelAssignment() {
+            document.getElementById('confirm-assign-modal').style.display = 'none';
+            pendingAssignmentPayload = null;
+        }
+        document.getElementById('btn-final-assign').addEventListener('click', () => {
+            if (!pendingAssignmentPayload) return;
+            const payload = pendingAssignmentPayload;
+            const btn = document.getElementById('btn-final-assign');
+            btn.innerText = 'Processing...';
+            btn.disabled = true;
+            const endpoint = currentScannerMode === 'link' ? '/api/volunteers/link_qr' : '/api/guests/assign_volunteer';
+            fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    btn.innerText = 'Confirm Action';
+                    btn.disabled = false;
+                    if (res.error) showToast("❌ Failed: " + res.error);
+                    else {
+                        showToast("✅ " + res.message);
+                        if (currentScannerMode === 'link') {
+                            document.getElementById('link-v-details').style.display = 'none';
+                            document.getElementById('link-v-input').value = '';
+                        } else {
+                            document.getElementById('assign-g-details').style.display = 'none';
+                            document.getElementById('assign-g-input').value = '';
+                        }
+                        selectedTargetId = null;
+                        cancelAssignment();
+                    }
+                })
+                .catch(e => {
+                    btn.innerText = 'Confirm Action';
+                    btn.disabled = false;
+                    showToast("❌ Network Error: " + e.message);
+                });
+        });
+        // Initialize lists universally
+        document.addEventListener('DOMContentLoaded', populateDatalists);
+        // --- Mobile Modal Handlers ---
+        let previousGuestModalState = null;
+        function closeMobileModal() {
+            if (previousGuestModalState) {
+                document.getElementById('mobile-modal-title').innerText = previousGuestModalState.title;
+                document.getElementById('mobile-modal-content').innerHTML = previousGuestModalState.content;
+                document.getElementById('mobile-modal-actions').innerHTML = previousGuestModalState.actions;
+                previousGuestModalState = null;
+            } else {
+                document.getElementById('mobile-details-modal').style.display = 'none';
+            }
+        }
+        function forceCloseModal() {
+            previousGuestModalState = null;
+            document.getElementById('mobile-details-modal').style.display = 'none';
+        }
+        function unlinkGuestVolunteer(g_id) {
+            // Store the ID globally for the modal buttons to access
+            window.activeUnlinkGuestId = g_id;
+            document.getElementById('status-choice-modal').style.display = 'flex';
+        }
+        function closeStatusChoiceModal() {
+            document.getElementById('status-choice-modal').style.display = 'none';
+            window.activeUnlinkGuestId = null;
+        }
+
+        document.getElementById('btn-mark-completed').onclick = () => finalizeUnlink('Completed');
+        document.getElementById('btn-mark-waiting').onclick = () => finalizeUnlink('Waiting');
+
+        function finalizeUnlink(newStatus) {
+            const g_id = window.activeUnlinkGuestId;
+            if (!g_id) return;
+
+            fetch('/api/guests/' + encodeURIComponent(g_id) + '/unlink', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ new_status: newStatus })
+            })
+                .then(r => r.json())
+                .then(res => {
+                    closeStatusChoiceModal();
+                    if (res.error) showToast("❌ Failed: " + res.error);
+                    else {
+                        showToast("✅ " + res.message);
+                        forceCloseModal();
+                    }
+                })
+                .catch(e => {
+                    closeStatusChoiceModal();
+                    showToast("❌ Error: " + e.message);
+                });
+        }
+        function fetchVolunteerPopup(v_id, isNested, source_g_id = null) {
+            // Optional delay if needed, but fetch resolves natively
+            if (isNested) {
+                previousGuestModalState = {
+                    title: document.getElementById('mobile-modal-title').innerText,
+                    content: document.getElementById('mobile-modal-content').innerHTML,
+                    actions: document.getElementById('mobile-modal-actions').innerHTML
+                };
+            }
+            fetch('/api/volunteers/by_id/' + encodeURIComponent(v_id))
+                .then(r => r.json())
+                .then(v => {
+                    if (v.error) {
+                        showToast("❌ Lookup Failed: " + v.error);
+                    } else {
+                        const isBusy = v.status === 'Busy';
+                        const badgeClass = isBusy ? 'badge busy' : 'badge free';
+                        document.getElementById('mobile-modal-title').innerText = "Volunteer Profile";
+                        document.getElementById('mobile-modal-content').innerHTML = `
+                        <p style="margin-bottom:8px;"><strong>ID:</strong> ${v.v_id}</p>
+                        <p style="margin-bottom:8px;"><strong>Name:</strong> <span style="color:var(--text-color);">${v.name}</span></p>
+                        <p style="margin-bottom:8px;"><strong>Reg No:</strong> ${v.reg_no || '-'}</p>
+                        <p style="margin-bottom:8px;"><strong>Class:</strong> ${v.class || '-'}</p>
+                        <p style="margin-bottom:8px;"><strong>Phone:</strong> ${v.phone || '-'}</p>
+                        <p style="margin-bottom:8px;"><strong>Email:</strong> ${v.email || '-'}</p>
+                        <p style="margin-top:10px;"><strong>Current Status:</strong> <span class="${badgeClass}">${v.status}</span></p>
+                    `;
+                        let backActionHtml = isNested ? `<button onclick="closeMobileModal()" style="flex:1; background:transparent; color:var(--text-color); border:1px solid var(--glass-border); padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Back to Guest</button>` : '';
+                        let defaultAction = isNested ? '' : `<button onclick="closeMobileModal()" style="flex:1; background:var(--accent-color); color:var(--btn-text); border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Close Panel</button>`;
+                        let unassignHtml = source_g_id ? `<button onclick="unlinkGuestVolunteer('${source_g_id}')" style="flex:1; background:#e53e3e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Unassign</button>` : '';
+                        let unlinkCardHtml = (!source_g_id && v.has_card === 1) ? `<button onclick="openUnlinkScanner('${v.v_id}')" style="flex:1; background:#e5a03e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Unlink Card</button>` : '';
+                        document.getElementById('mobile-modal-actions').innerHTML = unassignHtml + unlinkCardHtml + backActionHtml + defaultAction;
+                        document.getElementById('mobile-details-modal').style.display = 'flex';
+                    }
+                })
+                .catch(e => showToast("❌ Network Error: " + e.message));
+        }
+        function showVolDetailsModal(v) {
+            if (window.innerWidth > 768) return;
+            const isBusy = v.status === 'Busy';
+            const badgeClass = isBusy ? 'badge busy' : 'badge free';
+            document.getElementById('mobile-modal-title').innerText = "Volunteer Details";
+            document.getElementById('mobile-modal-content').innerHTML = `
+                <p style="margin-bottom:8px;"><strong>ID:</strong> ${v.v_id}</p>
+                <p style="margin-bottom:8px;"><strong>Name:</strong> <span style="color:var(--text-color);">${v.name}</span></p>
+                <p style="margin-bottom:8px;"><strong>Reg No:</strong> ${v.reg_no || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Class:</strong> ${v.class || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Phone:</strong> ${v.phone || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Email:</strong> ${v.email || '-'}</p>
+                <p style="margin-top:10px;"><strong>Status:</strong> <span class="${badgeClass}">${v.status}</span></p>
+            `;
+            let unlinkCardHtml = (v.has_card === 1) ? `<button onclick="openUnlinkScanner('${v.v_id}')" style="flex:1; background:#e5a03e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Unlink Card</button>` : '';
+            document.getElementById('mobile-modal-actions').innerHTML = unlinkCardHtml + `
+                <button onclick="deleteVolunteer('${v.v_id}'); closeMobileModal();" style="flex:1; background:#e53e3e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Delete</button>
+            `;
+            document.getElementById('mobile-details-modal').style.display = 'flex';
+        }
+        function showGuestDetailsModal(g) {
+            if (window.innerWidth > 768) return;
+            let badgeClass = 'badge waiting';
+            if (g.status === 'Assigned') badgeClass = 'badge assigned';
+            if (g.status === 'Completed') badgeClass = 'badge completed';
+            const arrivalDate = g.arrival_time || '-';
+            let assignedMarkup = '-';
+            if (g.assigned_v_id) {
+                assignedMarkup = `<button onclick="fetchVolunteerPopup('${g.assigned_v_id}', true, '${g.g_id}')" style="background:rgba(56, 202, 202, 0.1); color:var(--accent-color); border:1px solid rgba(56, 202, 202, 0.2); padding:4px 8px; border-radius:6px; cursor:pointer; font-weight:bold; font-size:12px; margin-left:5px;">${g.assigned_v_id} 🔗</button>`;
+            }
+            document.getElementById('mobile-modal-title').innerText = "Guest Details";
+            document.getElementById('mobile-modal-content').innerHTML = `
+                <p style="margin-bottom:8px;"><strong>ID:</strong> #${g.g_id}</p>
+                <p style="margin-bottom:8px;"><strong>Name:</strong> <span style="color:var(--text-color);">${g.g_name}</span></p>
+                <p style="margin-bottom:8px;"><strong>Company:</strong> ${g.company || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Designation:</strong> ${g.designation || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Phone:</strong> ${g.g_phone || '-'}</p>
+                <p style="margin-bottom:8px;"><strong>Email:</strong> ${g.email || '-'}</p>
+                <p style="margin-bottom:8px; display:flex; align-items:center;"><strong>Assigned To:</strong> ${assignedMarkup}</p>
+                <p style="margin-bottom:8px;"><strong>Arrival Time:</strong> ${arrivalDate}</p>
+                <p style="margin-top:10px;"><strong>Status:</strong> <span class="${badgeClass}">${g.status}</span></p>
+            `;
+            document.getElementById('mobile-modal-actions').innerHTML = `
+                <button onclick="deleteGuest('${g.g_id}'); forceCloseModal();" style="flex:1; background:#e53e3e; color:white; border:none; padding:12px; border-radius:8px; cursor:pointer; font-weight:bold; transition:0.2s;">Delete</button>
+            `;
+            document.getElementById('mobile-details-modal').style.display = 'flex';
+        }
+        // --- Custom Confirm Modal Engine ---
+        let pendingConfirmCallback = null;
+        function showConfirmDialog(message, callback) {
+            document.getElementById('confirm-modal-msg').innerText = message;
+            pendingConfirmCallback = callback;
+            document.getElementById('custom-confirm-modal').style.display = 'flex';
+        }
+        function closeConfirmModal() {
+            pendingConfirmCallback = null;
+            document.getElementById('custom-confirm-modal').style.display = 'none';
+        }
+        document.getElementById('btn-confirm-action').addEventListener('click', function () {
+            if (pendingConfirmCallback) pendingConfirmCallback();
+            closeConfirmModal();
+        });
+        function showToast(html) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                background: var(--glass-card);
+                border: 1px solid var(--accent-color);
+                border-left: 4px solid var(--accent-color);
+                color: var(--text-color);
+                padding: 14px 20px;
+                border-radius: 12px;
+                box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+                font-size: 14px;
+                max-width: 340px;
+                opacity: 0;
+                transform: translateX(40px);
+                transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+                backdrop-filter: blur(10px);
+            `;
+            toast.innerHTML = html;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.style.opacity = '1';
+                toast.style.transform = 'translateX(0)';
+            });
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(40px)';
+                setTimeout(() => toast.remove(), 350);
+            }, 5000);
+        }
+        /* ── Notification Panel Logic ──────────────────────── */
+        let notifCount = 0;
+        function addNotification(icon, title, sub) {
+            notifCount++;
+            const badge = document.getElementById('notif-badge');
+            badge.textContent = notifCount > 99 ? '99+' : notifCount;
+            badge.style.display = 'flex';
+            badge.style.animation = 'none';
+            void badge.offsetWidth; // reflow to restart animation
+            badge.style.animation = 'badgePop 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97) both';
+            const body = document.getElementById('notif-panel-body');
+            const empty = document.getElementById('notif-empty');
+            if (empty) empty.style.display = 'none';
+            const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const item = document.createElement('div');
+            item.className = 'notif-item';
+            item.innerHTML = `
+                <span class="notif-item-icon">${icon}</span>
+                <div class="notif-item-text">
+                    <div class="notif-item-title">${title}</div>
+                    <div class="notif-item-sub">${sub}</div>
+                    <div class="notif-item-time">${now}</div>
+                </div>
+            `;
+            body.insertBefore(item, body.firstChild);
+        }
+        function toggleNotifPanel() {
+            const panel = document.getElementById('notif-panel');
+            panel.classList.toggle('open');
+            if (panel.classList.contains('open')) {
+                // Reset badge when panel opened
+                notifCount = 0;
+                const badge = document.getElementById('notif-badge');
+                badge.style.display = 'none';
+            }
+        }
+        function clearNotifications() {
+            const body = document.getElementById('notif-panel-body');
+            body.innerHTML = '<div class="notif-empty" id="notif-empty">No notifications yet</div>';
+            notifCount = 0;
+            document.getElementById('notif-badge').style.display = 'none';
+        }
+        // Close panel on outside click
+        document.addEventListener('click', (e) => {
+            const panel = document.getElementById('notif-panel');
+            const bell = document.getElementById('notif-bell-btn');
+            if (panel.classList.contains('open') && !panel.contains(e.target) && !bell.contains(e.target)) {
+                panel.classList.remove('open');
+            }
+        });
+        document.addEventListener('change', function (e) {
+            if (e.target.classList.contains('row-v-select') || e.target.classList.contains('row-g-select')) {
+                if (e.target.checked) {
+                    e.target.closest('tr').classList.add('selected');
+                } else {
+                    e.target.closest('tr').classList.remove('selected');
+                }
+            }
+        });
+        // --- Bulk Delete Logic ---
+        let volunteerSelectionMode = false;
+        function toggleVolunteerSelectionMode() {
+            volunteerSelectionMode = !volunteerSelectionMode;
+            const btnSelect = document.getElementById('btn-select-volunteers');
+            const btnDelete = document.getElementById('btn-delete-selected-volunteers');
+            const checkboxes = document.querySelectorAll('.col-v-checkbox');
+            if (volunteerSelectionMode) {
+                btnSelect.innerText = 'Cancel Selection';
+                btnSelect.style.background = 'var(--glass-border)';
+                btnDelete.style.display = 'inline-block';
+                checkboxes.forEach(el => el.style.display = 'table-cell');
+            } else {
+                btnSelect.innerText = 'Select';
+                btnSelect.style.background = 'rgba(56, 202, 202, 0.2)';
+                btnDelete.style.display = 'none';
+                checkboxes.forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.row-v-select').forEach(cb => {
+                    cb.checked = false;
+                    cb.closest('tr').classList.remove('selected');
+                });
+                const masterCb = document.querySelector('.col-v-checkbox input[type="checkbox"]');
+                if (masterCb) masterCb.checked = false;
+            }
+        }
+        function selectAllVolunteers(checked) {
+            document.querySelectorAll('.row-v-select').forEach(cb => {
+                cb.checked = checked;
+                if (checked) cb.closest('tr').classList.add('selected');
+                else cb.closest('tr').classList.remove('selected');
+            });
+        }
+        function deleteSelectedVolunteers() {
+            const selectedIds = Array.from(document.querySelectorAll('.row-v-select:checked')).map(cb => cb.getAttribute('data-id'));
+            if (selectedIds.length === 0) {
+                showToast('❌ Please select at least one volunteer to delete.');
+                return;
+            }
+            showConfirmDialog(`Delete ${selectedIds.length} selected volunteer(s)? This cannot be undone.`, function () {
+                const btnDelete = document.getElementById('btn-delete-selected-volunteers');
+                btnDelete.innerText = 'Deleting...';
+                btnDelete.disabled = true;
+                fetch('/api/volunteers/bulk_delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: selectedIds })
+                })
+                    .then(r => r.json())
+                    .then(res => {
+                        btnDelete.innerText = 'Delete Selected';
+                        btnDelete.disabled = false;
+                        if (res.error) {
+                            showToast("❌ " + res.error);
+                        } else {
+                            showToast("✅ " + res.message);
+                            toggleVolunteerSelectionMode();
+                            fetchVolunteers();
+                        }
+                    })
+                    .catch(e => {
+                        btnDelete.innerText = 'Delete Selected';
+                        btnDelete.disabled = false;
+                        showToast("❌ Error: " + e.message);
+                    });
+            });
+        }
+        let guestSelectionMode = false;
+        function toggleGuestSelectionMode() {
+            guestSelectionMode = !guestSelectionMode;
+            const btnSelect = document.getElementById('btn-select-guests');
+            const btnDelete = document.getElementById('btn-delete-selected-guests');
+            const checkboxes = document.querySelectorAll('.col-g-checkbox');
+            if (guestSelectionMode) {
+                btnSelect.innerText = 'Cancel Selection';
+                btnSelect.style.background = 'var(--glass-border)';
+                btnDelete.style.display = 'inline-block';
+                checkboxes.forEach(el => el.style.display = 'table-cell');
+            } else {
+                btnSelect.innerText = 'Select';
+                btnSelect.style.background = 'rgba(56, 202, 202, 0.2)';
+                btnDelete.style.display = 'none';
+                checkboxes.forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.row-g-select').forEach(cb => {
+                    cb.checked = false;
+                    cb.closest('tr').classList.remove('selected');
+                });
+                const masterCb = document.querySelector('.col-g-checkbox input[type="checkbox"]');
+                if (masterCb) masterCb.checked = false;
+            }
+        }
+        function selectAllGuests(checked) {
+            document.querySelectorAll('.row-g-select').forEach(cb => {
+                cb.checked = checked;
+                if (checked) cb.closest('tr').classList.add('selected');
+                else cb.closest('tr').classList.remove('selected');
+            });
+        }
+        function deleteSelectedGuests() {
+            const selectedIds = Array.from(document.querySelectorAll('.row-g-select:checked')).map(cb => cb.getAttribute('data-id'));
+            if (selectedIds.length === 0) {
+                showToast('❌ Please select at least one guest to delete.');
+                return;
+            }
+            showConfirmDialog(`Delete ${selectedIds.length} selected guest(s)? This cannot be undone.`, function () {
+                const btnDelete = document.getElementById('btn-delete-selected-guests');
+                btnDelete.innerText = 'Deleting...';
+                btnDelete.disabled = true;
+                fetch('/api/guests/bulk_delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ids: selectedIds })
+                })
+                    .then(r => r.json())
+                    .then(res => {
+                        btnDelete.innerText = 'Delete Selected';
+                        btnDelete.disabled = false;
+                        if (res.error) {
+                            showToast("❌ " + res.error);
+                        } else {
+                            showToast("✅ " + res.message);
+                            toggleGuestSelectionMode();
+                            fetchGuests();
+                        }
+                    })
+                    .catch(e => {
+                        btnDelete.innerText = 'Delete Selected';
+                        btnDelete.disabled = false;
+                        showToast("❌ Error: " + e.message);
+                    });
+            });
+        }
+        // --- Custom Alert Popup ---
+        function showAlert(title, message) {
+            const modal = document.getElementById('custom-confirm-modal');
+            document.getElementById('confirm-modal-msg').innerText = message;
+            modal.querySelector('h3').innerText = title;
+            // Set error icon
+            document.getElementById('confirm-modal-icon').innerText = "❌";
+
+            const cancelBtn = modal.querySelector('button[onclick="closeConfirmModal()"]');
+            const confirmBtn = document.getElementById('btn-confirm-action');
+
+            // Transform confirm modal into alert modal
+            cancelBtn.style.display = 'none';
+            confirmBtn.innerText = "Got it";
+            confirmBtn.onclick = function () {
+                closeConfirmModal();
+                // Reset for future use as confirm dialog
+                setTimeout(() => {
+                    cancelBtn.style.display = 'block';
+                    confirmBtn.innerText = "Confirm";
+                    confirmBtn.onclick = null; // Reset to default listener
+                }, 300);
+            };
+
+            modal.style.display = 'flex';
+        }
+
+        // --- Custom File Handling ---
+        function handleFileSelect(input, type) {
+            const wrapper = document.getElementById(`wrapper-${type}-file`);
+            const nameSpan = document.getElementById(`${type}-file-name`);
+            if (input.files && input.files.length > 0) {
+                nameSpan.innerText = input.files[0].name;
+                wrapper.classList.add('has-file');
+            } else {
+                wrapper.classList.remove('has-file');
+            }
+        }
+        function clearFile(event, type) {
+            event.preventDefault();
+            event.stopPropagation();
+            const input = document.getElementById(`${type}-file-input`);
+            const wrapper = document.getElementById(`wrapper-${type}-file`);
+            input.value = '';
+            wrapper.classList.remove('has-file');
+        }
+
+        // --- Handle Flashed Error Messages ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initial Arrow Check
+            updateTabArrows();
+
+            // Register scroll listener on tab menu
+            const tabMenu = document.getElementById('tab-menu-list');
+            if (tabMenu) {
+                tabMenu.addEventListener('scroll', updateTabArrows);
+            }
+
+            // Register resize listener
+            window.addEventListener('resize', updateTabArrows);
+
+            document.querySelectorAll('.upload-error-data').forEach(el => {
+                showAlert("CSV Upload Issue", el.innerText);
+            });
+        });
+    </script>
+
+    <!-- Hidden Storage for Flash Errors (Prevents JS Lint Errors) -->
+    <div id="flash-error-storage" style="display:none;">
+        {% with errors = get_flashed_messages(category_filter=["upload_error"]) %}
+        {% for msg in errors %}
+        <div class="upload-error-data">{{ msg }}</div>
+        {% endfor %}
+        {% endwith %}
+    </div>
+</body>
+
+</html>
